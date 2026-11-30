@@ -37,6 +37,11 @@ export function LoginScreen() {
         <Button variant="link" className="mt-2" onPress={() => navigation.navigate('register' as never)}>
           <Text>Não tem conta? Cadastre-se</Text>
         </Button>
+
+        <Text className="mt-4 text-center text-xs text-muted-foreground">
+          Este projeto roda num servidor gratuito, que desliga quando fica sem uso. Por isso o primeiro acesso pode
+          levar alguns segundos e, se der erro, é só tentar de novo; depois disso, tudo funciona normalmente.
+        </Text>
       </KeyboardAvoidingView>
     </SafeAreaView>
   );
