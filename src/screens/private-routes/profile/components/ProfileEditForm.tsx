@@ -61,9 +61,13 @@ export function ProfileEditForm({
           render={({ field: { value, onChange, onBlur } }) => (
             <Input
               value={value === undefined ? '' : String(value)}
-              onChangeText={(text) => onChange(text ? Number(text) : undefined)}
+              onChangeText={(text) => {
+                const digits = text.replace(/\D/g, '');
+                onChange(digits ? Number(digits) : undefined);
+              }}
               onBlur={onBlur}
               keyboardType="number-pad"
+              maxLength={3}
             />
           )}
         />
