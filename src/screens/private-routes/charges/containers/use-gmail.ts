@@ -1,3 +1,4 @@
+import { useIsFocused } from '@react-navigation/native';
 import { useQueryClient } from '@tanstack/react-query';
 import * as Linking from 'expo-linking';
 import * as WebBrowser from 'expo-web-browser';
@@ -15,6 +16,7 @@ import { useStartGmailScan } from '@/services/gmail/start-gmail-scan-service';
 // Documents past the daily limit stay Pending until the next day, so a scan may never reach processed = found.
 // The same limit applies to the Initial scan, followed through the status: one that failed never completes.
 const SCAN_POLL_LIMIT_MS = 2 * 60 * 1000;
+const CHARGE_LIST_POLL_MS = 5000;
 
 export function useGmail() {
   const queryClient = useQueryClient();
@@ -51,6 +53,7 @@ export function useGmail() {
   const [scanId, setScanId] = useState<number | null>(null);
   const [scanTimedOut, setScanTimedOut] = useState(false);
   const [isDisconnectOpen, setIsDisconnectOpen] = useState(false);
+  const [followInitialScanSince, setFollowInitialScanSince] = useState<number | null>(null);
   const [showIgnoredSenders, setShowIgnoredSenders] = useState(false);
 
   const scan = useGmailScan(scanId, scanId !== null && !scanTimedOut);
@@ -99,6 +102,7 @@ export function useGmail() {
       // A (re)connection resets the saved point and starts a new Initial scan.
       setScanId(null);
       setInitialScanTimedOut(false);
+      setFollowInitialScanSince(Date.now());
       queryClient.invalidateQueries({ queryKey: ['gmail'] });
     }
   }, [handleRedirect, queryClient, requestAuthorization, resetConnect]);
@@ -136,15 +140,37 @@ export function useGmail() {
   const initialScanCompletedAt = status.data?.initialScanCompletedAt ?? null;
   const previousInitialScanCompletedAt = useRef(initialScanCompletedAt);
   useEffect(() => {
-    if (initialScanCompletedAt && !previousInitialScanCompletedAt.current) invalidateChargeLists();
+    if (initialScanCompletedAt && !previousInitialScanCompletedAt.current) {
+      invalidateChargeLists();
+      setFollowInitialScanSince(Date.now());
+    }
     previousInitialScanCompletedAt.current = initialScanCompletedAt;
   }, [initialScanCompletedAt, invalidateChargeLists]);
+
+  // The API marks the Initial scan complete once the e-mails are listed; the bills in them are read afterwards, one
+  // by one. Refresh the lists while the scan runs and for a while after it completes, or they stay empty until the
+  // screen is opened again.
+  useEffect(() => {
+    if (followInitialScanSince === null) return;
+    const timer = setTimeout(() => setFollowInitialScanSince(null), SCAN_POLL_LIMIT_MS);
+    return () => clearTimeout(timer);
+  }, [followInitialScanSince]);
+
+  // The tab stays mounted when another one is open: refresh only while it is on screen.
+  const isFocused = useIsFocused();
+  const isFollowingInitialScan = (isInitialScanPending && !initialScanTimedOut) || followInitialScanSince !== null;
+  useEffect(() => {
+    if (!isFollowingInitialScan || !isFocused) return;
+    const interval = setInterval(invalidateChargeLists, CHARGE_LIST_POLL_MS);
+    return () => clearInterval(interval);
+  }, [isFollowingInitialScan, isFocused, invalidateChargeLists]);
 
   const confirmDisconnect = useCallback(() => {
     requestDisconnect(undefined, {
       onSuccess: () => {
         setIsDisconnectOpen(false);
         setScanId(null);
+        setFollowInitialScanSince(null);
         queryClient.invalidateQueries({ queryKey: ['gmail'] });
         invalidateChargeLists();
       },
