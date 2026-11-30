@@ -1,20 +1,25 @@
 import { useNavigation, useRoute, type RouteProp } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { useCallback, useMemo, useState } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
+import { useCallback, useMemo, useRef, useState } from 'react';
 import { View } from 'react-native';
 
 import { Button } from '@/components/ui/button';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { Text } from '@/components/ui/text';
 import type { ChargesStackRoutes } from '@/navigation/private-routes/charges-stack/chargesRoutes';
+import { useCategoriesLookup } from '@/services/category/lookup-categories-service';
+import { useConfirmCharge } from '@/services/charge/confirm-charge-service';
 import { useChargeFailures } from '@/services/charge/list-charge-failures-service';
 import { useCharges } from '@/services/charge/list-charges-service';
 import type { Charge, ChargeFailure } from '@/types/entities/charge';
+import { PurposeCode } from '@/types/enums/purpose-code';
 
 import { ChargeFailureList } from '../components/ChargeFailureList';
-import { ChargeList } from '../components/ChargeList';
+import { ChargeList, getQuickApproval } from '../components/ChargeList';
 import { ChargeUploadPanel } from '../components/ChargeUploadPanel';
 import { GmailPanel } from '../components/GmailPanel';
+import { CONFIRMED_NOTICE } from './ChargeReviewContainer';
 import { useChargeUpload } from './use-charge-upload';
 import { useGmail } from './use-gmail';
 
@@ -61,6 +66,55 @@ export function ChargesContainer() {
 
   const pendingRefresh = useRefreshing(pending.refetch);
   const failuresRefresh = useRefreshing(failures.refetch);
+
+  // "Aprovar" confirms the bill as read, with the category the AI suggested; "Revisar" stays for any change.
+  const queryClient = useQueryClient();
+  const { data: categoriesLookup } = useCategoriesLookup();
+  const expenseCategoryNames = useMemo(
+    () =>
+      new Map(
+        (categoriesLookup ?? [])
+          .filter((category) => category.purpose.code === PurposeCode.Expense)
+          .map((category) => [category.categoryId, category.description])
+      ),
+    [categoriesLookup]
+  );
+  const { mutateAsync: confirmCharge } = useConfirmCharge();
+  const [approvingChargeId, setApprovingChargeId] = useState<number | null>(null);
+  const [approveError, setApproveError] = useState<{ chargeId: number; message: string } | null>(null);
+  // State only updates on the next render: two quick taps would both pass a state check and send two POSTs.
+  const approvingRef = useRef(false);
+
+  // mutateAsync, not mutate's callbacks: those are dropped if the screen unmounts mid-request, and the
+  // transactions and dashboard would then miss the new expense.
+  const handleApprove = useCallback(
+    async (charge: Charge) => {
+      const payload = getQuickApproval(charge, expenseCategoryNames);
+      if (!payload || approvingRef.current) return;
+      approvingRef.current = true;
+      setApproveError(null);
+      setApprovingChargeId(charge.chargeId);
+      let confirmed = false;
+      try {
+        await confirmCharge({ chargeId: charge.chargeId, payload });
+        confirmed = true;
+      } catch (error) {
+        // toAppError in the service always throws an Error with a message for the user.
+        setApproveError({ chargeId: charge.chargeId, message: (error as Error).message });
+      } finally {
+        approvingRef.current = false;
+        setApprovingChargeId(null);
+        // Also on error: a 409 means it was already handled elsewhere, and the list should drop it.
+        queryClient.invalidateQueries({ queryKey: ['charges'] });
+      }
+      if (confirmed) {
+        queryClient.invalidateQueries({ queryKey: ['transactions'] });
+        queryClient.invalidateQueries({ queryKey: ['dashboardSummary'] });
+        navigation.setParams({ notice: CONFIRMED_NOTICE });
+      }
+    },
+    [confirmCharge, expenseCategoryNames, navigation, queryClient]
+  );
 
   const handleReview = useCallback(
     (charge: Charge) => {
@@ -213,6 +267,10 @@ export function ChargesContainer() {
           nextPageErrorMessage={pending.isError && pendingHasData ? pending.error.message : null}
           onRetryNextPage={() => pending.fetchNextPage()}
           onReview={handleReview}
+          expenseCategoryNames={expenseCategoryNames}
+          onApprove={handleApprove}
+          approvingChargeId={approvingChargeId}
+          approveError={approveError}
         />
       ) : (
         <ChargeFailureList

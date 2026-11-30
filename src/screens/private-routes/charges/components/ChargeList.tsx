@@ -12,12 +12,48 @@ import type { Charge } from '@/types/entities/charge';
 
 export const DUPLICATE_WARNING = 'Possível duplicada: já há uma despesa com o mesmo valor e data próxima.';
 
+/** What "Aprovar" sends: the bill as read, with the suggested category. Null when something needs a person. */
+export function getQuickApproval(charge: Charge, expenseCategoryNames: Map<number, string>) {
+  const description = (charge.description ?? charge.issuer ?? '').trim();
+  const categoryId = charge.suggestedCategoryId;
+  if (
+    !description ||
+    charge.amount == null ||
+    charge.amount <= 0 ||
+    !charge.dueDate ||
+    categoryId == null ||
+    !expenseCategoryNames.has(categoryId) ||
+    // A possible duplicate is a judgment call: only "Revisar" shows the warning in full.
+    charge.possibleDuplicateTransactionId != null ||
+    charge.possibleDuplicateChargeId != null
+  ) {
+    return null;
+  }
+  return { description, amount: charge.amount, dueDate: charge.dueDate.slice(0, 10), categoryId };
+}
+
 interface ChargeRowProps {
   charge: Charge;
   onReview: (charge: Charge) => void;
+  suggestedCategoryName: string | null;
+  canApprove: boolean;
+  onApprove: (charge: Charge) => void;
+  isApproving: boolean;
+  /** Another bill is being approved: one at a time. */
+  approveDisabled: boolean;
+  approveErrorMessage: string | null;
 }
 
-const ChargeRow = memo(function ChargeRow({ charge, onReview }: ChargeRowProps) {
+const ChargeRow = memo(function ChargeRow({
+  charge,
+  onReview,
+  suggestedCategoryName,
+  canApprove,
+  onApprove,
+  isApproving,
+  approveDisabled,
+  approveErrorMessage,
+}: ChargeRowProps) {
   const title = charge.description ?? charge.issuer ?? 'Conta sem descrição';
 
   return (
@@ -50,14 +86,35 @@ const ChargeRow = memo(function ChargeRow({ charge, onReview }: ChargeRowProps) 
             {EMAIL_BODY_LABEL}
           </Text>
         )}
-        <Button
-          variant="outline"
-          size="sm"
-          accessibilityRole="button"
-          accessibilityLabel={`Revisar conta ${title}`}
-          onPress={() => onReview(charge)}>
-          <Text>Revisar</Text>
-        </Button>
+        {suggestedCategoryName && (
+          <Text variant="muted" className="text-xs">
+            Categoria sugerida: {suggestedCategoryName}
+          </Text>
+        )}
+        {approveErrorMessage && <Text className="text-xs text-error">{approveErrorMessage}</Text>}
+        <View className="flex-row gap-2">
+          {canApprove && (
+            <Button
+              className="flex-1"
+              size="sm"
+              accessibilityRole="button"
+              accessibilityLabel={`Aprovar conta ${title}`}
+              disabled={isApproving || approveDisabled}
+              onPress={() => onApprove(charge)}>
+              <Text>{isApproving ? 'Aprovando...' : 'Aprovar'}</Text>
+            </Button>
+          )}
+          <Button
+            className="flex-1"
+            variant="outline"
+            size="sm"
+            accessibilityRole="button"
+            accessibilityLabel={`Revisar conta ${title}`}
+            disabled={isApproving}
+            onPress={() => onReview(charge)}>
+            <Text>Revisar</Text>
+          </Button>
+        </View>
       </CardContent>
     </Card>
   );
@@ -77,6 +134,11 @@ interface ChargeListProps {
   nextPageErrorMessage: string | null;
   onRetryNextPage: () => void;
   onReview: (charge: Charge) => void;
+  /** Expense categories by id: names the suggestion and decides whether "Aprovar" shows. */
+  expenseCategoryNames: Map<number, string>;
+  onApprove: (charge: Charge) => void;
+  approvingChargeId: number | null;
+  approveError: { chargeId: number; message: string } | null;
 }
 
 const keyExtractor = (item: Charge) => String(item.chargeId);
@@ -94,10 +156,27 @@ export function ChargeList({
   nextPageErrorMessage,
   onRetryNextPage,
   onReview,
+  expenseCategoryNames,
+  onApprove,
+  approvingChargeId,
+  approveError,
 }: ChargeListProps) {
   const renderItem = useCallback(
-    ({ item }: { item: Charge }) => <ChargeRow charge={item} onReview={onReview} />,
-    [onReview]
+    ({ item }: { item: Charge }) => (
+      <ChargeRow
+        charge={item}
+        onReview={onReview}
+        suggestedCategoryName={
+          item.suggestedCategoryId != null ? (expenseCategoryNames.get(item.suggestedCategoryId) ?? null) : null
+        }
+        canApprove={getQuickApproval(item, expenseCategoryNames) !== null}
+        onApprove={onApprove}
+        isApproving={approvingChargeId === item.chargeId}
+        approveDisabled={approvingChargeId !== null}
+        approveErrorMessage={approveError?.chargeId === item.chargeId ? approveError.message : null}
+      />
+    ),
+    [onReview, expenseCategoryNames, onApprove, approvingChargeId, approveError]
   );
 
   // Loading and a failed first load show in place of the items, below the header.
