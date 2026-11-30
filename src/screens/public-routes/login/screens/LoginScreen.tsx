@@ -1,5 +1,5 @@
 import { useNavigation } from '@react-navigation/native';
-import { KeyboardAvoidingView, Platform } from 'react-native';
+import { Image, KeyboardAvoidingView, Platform } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Button } from '@/components/ui/button';
@@ -15,6 +15,12 @@ export function LoginScreen() {
       <KeyboardAvoidingView
         className="flex-1 justify-center px-6"
         behavior={Platform.select({ ios: 'padding', android: undefined })}>
+        <Image
+          source={require('../../../../../assets/logo.png')}
+          className="mb-4 h-24 w-24 self-center"
+          resizeMode="contain"
+          accessibilityIgnoresInvertColors
+        />
         <Text variant="h1" className="mb-8">
           Family Vault
         </Text>
