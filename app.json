@@ -57,6 +57,12 @@
             "backgroundColor": "#0f172a"
           }
         }
+      ],
+      [
+        "@react-native-google-signin/google-signin",
+        {
+          "iosUrlScheme": "com.googleusercontent.apps.49875816357-6lcglijrs3nrmsft63dkma3n4trbtpb6"
+        }
       ]
     ]
   }

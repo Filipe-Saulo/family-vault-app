@@ -2,6 +2,7 @@ import { useNavigation } from '@react-navigation/native';
 import { KeyboardAvoidingView, Platform } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { GoogleSignInButton } from '@/components/GoogleSignInButton';
 import { Button } from '@/components/ui/button';
 import { Text } from '@/components/ui/text';
 
@@ -20,6 +21,8 @@ export function RegisterScreen() {
         </Text>
 
         <RegisterContainer />
+
+        <GoogleSignInButton />
 
         <Button variant="link" className="mt-4" onPress={() => navigation.navigate('login' as never)}>
           <Text>Voltar para o login</Text>

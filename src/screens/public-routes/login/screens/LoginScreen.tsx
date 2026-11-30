@@ -2,6 +2,7 @@ import { useNavigation } from '@react-navigation/native';
 import { Image, KeyboardAvoidingView, Platform } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { GoogleSignInButton } from '@/components/GoogleSignInButton';
 import { Button } from '@/components/ui/button';
 import { Text } from '@/components/ui/text';
 
@@ -26,6 +27,8 @@ export function LoginScreen() {
         </Text>
 
         <LoginContainer />
+
+        <GoogleSignInButton />
 
         <Button variant="link" className="mt-2" onPress={() => navigation.navigate('forgotPassword' as never)}>
           <Text>Esqueci minha senha</Text>
