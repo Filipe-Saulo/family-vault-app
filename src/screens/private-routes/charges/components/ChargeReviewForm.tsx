@@ -97,6 +97,7 @@ interface ChargeReviewFormProps {
   onConfirm: () => void;
   onDismiss: () => void;
   onOpenDuplicate: (charge: Charge) => void;
+  onNewCategory: () => void;
   isConfirming: boolean;
   canSubmit: boolean;
   apiError?: Error | null;
@@ -110,6 +111,7 @@ export function ChargeReviewForm({
   onConfirm,
   onDismiss,
   onOpenDuplicate,
+  onNewCategory,
   isConfirming,
   canSubmit,
   apiError,
@@ -227,6 +229,14 @@ export function ChargeReviewForm({
           }}
         />
         {errors.categoryId && <Text className="text-sm text-error">{errors.categoryId.message}</Text>}
+        {categories.length === 0 && (
+          <Text variant="muted" className="text-sm">
+            Nenhuma categoria de despesa cadastrada. Crie uma para confirmar a conta.
+          </Text>
+        )}
+        <Button variant="outline" size="sm" className="self-start" onPress={onNewCategory} disabled={isConfirming}>
+          <Text>Nova categoria</Text>
+        </Button>
       </View>
 
       <Text variant="muted" className="text-xs">

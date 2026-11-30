@@ -21,6 +21,7 @@ import type { Charge } from '@/types/entities/charge';
 import { PurposeCode } from '@/types/enums/purpose-code';
 
 import { ChargeReviewForm } from '../components/ChargeReviewForm';
+import { NewCategoryDialog } from '../components/NewCategoryDialog';
 
 export const CONFIRMED_NOTICE = 'Conta confirmada. A despesa foi criada em Transações.';
 export const DISMISSED_NOTICE = 'Conta descartada.';
@@ -34,6 +35,7 @@ export function ChargeReviewContainer({ charge }: ChargeReviewContainerProps) {
   const queryClient = useQueryClient();
   const [isDismissOpen, setIsDismissOpen] = useState(false);
   const [ignoreSender, setIgnoreSender] = useState(false);
+  const [isNewCategoryOpen, setIsNewCategoryOpen] = useState(false);
   const isFromGmail = charge.source === 'Gmail';
 
   const { data: categoriesLookup } = useCategoriesLookup();
@@ -129,9 +131,15 @@ export function ChargeReviewContainer({ charge }: ChargeReviewContainerProps) {
         onConfirm={onConfirm}
         onDismiss={() => setIsDismissOpen(true)}
         onOpenDuplicate={(other) => navigation.replace('chargeReview', { charge: other })}
+        onNewCategory={() => setIsNewCategoryOpen(true)}
         isConfirming={isConfirming}
         canSubmit={canSubmit && !isDismissing}
         apiError={confirmError}
+      />
+      <NewCategoryDialog
+        open={isNewCategoryOpen}
+        onOpenChange={setIsNewCategoryOpen}
+        onCreated={(category) => setValue('categoryId', category.categoryId, { shouldValidate: true })}
       />
       <ConfirmDialog
         open={isDismissOpen}
