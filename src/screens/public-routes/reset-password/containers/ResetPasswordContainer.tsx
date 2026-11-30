@@ -3,7 +3,6 @@ import { useNavigation, useRoute, type RouteProp } from '@react-navigation/nativ
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
-import { Alert } from 'react-native';
 
 import { useResendCountdown } from '@/lib/resend-countdown';
 import type { PublicRoutes } from '@/navigation/public-routes/publicRoutes';
@@ -13,6 +12,7 @@ import {
 } from '@/schemas/services/account/reset-password-request-schema';
 import { useForgotPassword } from '@/services/account/forgot-password-service';
 import { useResetPassword } from '@/services/account/reset-password-service';
+import { useNoticeStore } from '@/store/noticeStore';
 
 import { ResetPasswordForm } from '../components/ResetPasswordForm';
 
@@ -20,6 +20,7 @@ export function ResetPasswordContainer() {
   const navigation = useNavigation<NativeStackNavigationProp<PublicRoutes>>();
   const { phone, email, sentAt } = useRoute<RouteProp<PublicRoutes, 'resetPassword'>>().params;
   const { remaining, restart } = useResendCountdown(sentAt);
+  const showNotice = useNoticeStore((state) => state.showNotice);
   const { mutate, isPending, error, reset: resetMutation } = useResetPassword();
   const { mutate: resend, isPending: isResending, error: resendError } = useForgotPassword();
   const [resendMessage, setResendMessage] = useState<string | null>(null);
@@ -39,9 +40,8 @@ export function ResetPasswordContainer() {
       { ...values, phone, email },
       {
         onSuccess: () => {
-          Alert.alert('Senha redefinida', 'Senha redefinida. Entre com a nova senha.', [
-            { text: 'OK', onPress: () => navigation.navigate('login') },
-          ]);
+          navigation.navigate('login');
+          showNotice({ title: 'Senha redefinida', message: 'Senha redefinida. Entre com a nova senha.' });
         },
       }
     );

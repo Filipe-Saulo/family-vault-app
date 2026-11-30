@@ -5,6 +5,7 @@ import { PortalHost } from '@rn-primitives/portal';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
+import { NoticeDialog } from '@/components/NoticeDialog';
 import { SystemBars } from '@/components/SystemBars';
 import { queryClient } from '@/lib/react-query/react-query-client';
 import { Routes } from '@/navigation/Routes';
@@ -14,6 +15,7 @@ export default function App() {
     <GestureHandlerRootView style={{ flex: 1 }}>
       <QueryClientProvider client={queryClient}>
         <Routes />
+        <NoticeDialog />
         <PortalHost />
         <SystemBars />
       </QueryClientProvider>

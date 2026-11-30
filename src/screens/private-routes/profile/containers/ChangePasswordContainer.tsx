@@ -1,6 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
-import { Alert } from 'react-native';
 
 import { logout } from '@/lib/session';
 import {
@@ -8,11 +7,13 @@ import {
   type ChangePasswordRequestSchema,
 } from '@/schemas/services/account/change-password-request-schema';
 import { useChangePassword } from '@/services/account/change-password-service';
+import { useNoticeStore } from '@/store/noticeStore';
 
 import { ChangePasswordForm } from '../components/ChangePasswordForm';
 
 export function ChangePasswordContainer() {
   const { mutate, isPending, error } = useChangePassword();
+  const showNotice = useNoticeStore((state) => state.showNotice);
 
   const {
     control,
@@ -28,7 +29,7 @@ export function ChangePasswordContainer() {
       onSuccess: () => {
         // The API revoked every session: leave the private area and go back to login.
         logout();
-        Alert.alert('Senha alterada', 'Senha alterada. Entre novamente.');
+        showNotice({ title: 'Senha alterada', message: 'Senha alterada. Entre novamente.' });
       },
     });
   });
