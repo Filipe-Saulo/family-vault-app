@@ -18,15 +18,47 @@ function stripDialCode(value: string): string {
   return value.replace(/^\+\d+\s*/, '');
 }
 
+const BRAZIL_DIAL_CODE = '+55';
+const BRAZIL_MAX_DIGITS = 11;
+
+// A pasted "+55 11 98765-4321" or "011987654321" brings the country code or the trunk zero along:
+// drop them before keeping the 11 national digits.
+function toBrazilianNationalDigits(digits: string): string {
+  let national = digits;
+  if (national.length > BRAZIL_MAX_DIGITS && national.startsWith('55')) national = national.slice(2);
+  if (national.length > BRAZIL_MAX_DIGITS && national.startsWith('0')) national = national.slice(1);
+  return national.slice(0, BRAZIL_MAX_DIGITS);
+}
+
+// Display-only mask for Brazilian numbers: (11) 98765-4321 or (11) 3456-7890. The value sent to
+// the form (and to the API) stays "+55 11987654321", digits only.
+function formatBrazilianNumber(digits: string): string {
+  if (!digits) return '';
+  if (digits.length <= 2) return `(${digits}`;
+  const areaCode = digits.slice(0, 2);
+  const rest = digits.slice(2);
+  if (rest.length <= 4) return `(${areaCode}) ${rest}`;
+  const splitAt = rest.length === 9 ? 5 : 4;
+  return `(${areaCode}) ${rest.slice(0, splitAt)}-${rest.slice(splitAt)}`;
+}
+
 function PhoneField({ value, onChange, onBlur, placeholder = 'Número de telefone' }: PhoneFieldProps) {
   const [selectedCountry, setSelectedCountry] = React.useState<Country>(DEFAULT_COUNTRY);
   const [pickerOpen, setPickerOpen] = React.useState(false);
   const [search, setSearch] = React.useState('');
 
   const nationalNumber = stripDialCode(value ?? '');
+  const isBrazil = selectedCountry.dialCode === BRAZIL_DIAL_CODE;
+  const displayedNumber = isBrazil ? formatBrazilianNumber(nationalNumber) : nationalNumber;
 
   const handleChangeNumber = (text: string) => {
-    const digits = text.replace(/\D/g, '');
+    let digits = text.replace(/\D/g, '');
+    // Backspace over a mask character ("-", ")", " ") removes no digit: drop the last digit instead,
+    // otherwise the mask would put the character right back and the field would look stuck.
+    if (isBrazil && text.length < displayedNumber.length && digits === nationalNumber) {
+      digits = digits.slice(0, -1);
+    }
+    if (isBrazil) digits = toBrazilianNationalDigits(digits);
     onChange(`${selectedCountry.dialCode} ${digits}`.trimEnd());
   };
 
@@ -34,7 +66,9 @@ function PhoneField({ value, onChange, onBlur, placeholder = 'Número de telefon
     setSelectedCountry(country);
     setPickerOpen(false);
     setSearch('');
-    onChange(`${country.dialCode} ${nationalNumber}`.trimEnd());
+    const digits =
+      country.dialCode === BRAZIL_DIAL_CODE ? toBrazilianNationalDigits(nationalNumber) : nationalNumber;
+    onChange(`${country.dialCode} ${digits}`.trimEnd());
   };
 
   const filteredCountries = React.useMemo(() => {
@@ -64,7 +98,7 @@ function PhoneField({ value, onChange, onBlur, placeholder = 'Número de telefon
         </Pressable>
         <Input
           className="h-full flex-1 border-0 bg-transparent shadow-none"
-          value={nationalNumber}
+          value={displayedNumber}
           onChangeText={handleChangeNumber}
           onBlur={onBlur}
           keyboardType="phone-pad"
