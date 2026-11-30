@@ -58,9 +58,13 @@ export function RegisterForm({ control, errors, isSubmitting, onSubmit, onMethod
           render={({ field: { value, onChange, onBlur } }) => (
             <Input
               value={value === undefined ? '' : String(value)}
-              onChangeText={(text) => onChange(text ? Number(text) : undefined)}
+              onChangeText={(text) => {
+                const digits = text.replace(/\D/g, '');
+                onChange(digits ? Number(digits) : undefined);
+              }}
               onBlur={onBlur}
               keyboardType="number-pad"
+              maxLength={3}
               placeholder="Ex: 30"
             />
           )}
@@ -99,7 +103,7 @@ export function RegisterForm({ control, errors, isSubmitting, onSubmit, onMethod
             control={control}
             name="phoneNumber"
             render={({ field: { value, onChange, onBlur } }) => (
-              <PhoneField value={value ?? ''} onChange={onChange} onBlur={onBlur} placeholder="11987654321" />
+              <PhoneField value={value ?? ''} onChange={onChange} onBlur={onBlur} placeholder="(11) 98765-4321" />
             )}
           />
           {errors.phoneNumber && <Text className="text-sm text-error">{errors.phoneNumber.message}</Text>}

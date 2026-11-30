@@ -1,5 +1,5 @@
 import { useNavigation } from '@react-navigation/native';
-import { KeyboardAvoidingView, Platform } from 'react-native';
+import { KeyboardAvoidingView, ScrollView } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Button } from '@/components/ui/button';
@@ -13,17 +13,20 @@ export function RegisterCodeScreen() {
   return (
     <SafeAreaView className="flex-1 bg-background">
       <KeyboardAvoidingView
-        className="flex-1 justify-center px-6"
-        behavior={Platform.select({ ios: 'padding', android: undefined })}>
-        <Text variant="h1" className="mb-8">
-          Confirmar cadastro
-        </Text>
+        className="flex-1"
+        // Android draws edge-to-edge (SDK 57), so the window no longer shrinks for the keyboard: pad on both.
+        behavior="padding">
+        <ScrollView contentContainerClassName="grow justify-center px-6 py-8" keyboardShouldPersistTaps="handled">
+          <Text variant="h1" className="mb-8">
+            Confirmar cadastro
+          </Text>
 
-        <RegisterCodeContainer />
+          <RegisterCodeContainer />
 
-        <Button variant="link" className="mt-4" onPress={() => navigation.goBack()}>
-          <Text>Corrigir meus dados</Text>
-        </Button>
+          <Button variant="link" className="mt-4" onPress={() => navigation.goBack()}>
+            <Text>Corrigir meus dados</Text>
+          </Button>
+        </ScrollView>
       </KeyboardAvoidingView>
     </SafeAreaView>
   );

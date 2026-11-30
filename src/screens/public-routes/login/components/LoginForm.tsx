@@ -77,7 +77,7 @@ export function LoginForm({
             control={control}
             name="phone"
             render={({ field: { value, onChange, onBlur } }) => (
-              <PhoneField value={value} onChange={onChange} onBlur={onBlur} placeholder="11987654321" />
+              <PhoneField value={value} onChange={onChange} onBlur={onBlur} placeholder="(11) 98765-4321" />
             )}
           />
           {errors.phone && <Text className="text-sm text-error">{errors.phone.message}</Text>}

@@ -82,6 +82,8 @@ cp .env.example .env.local   # then edit EXPO_PUBLIC_API_URL (use the LAN IP on 
 
 # dev build (expo-dev-client; Expo Go does not work)
 npm run android   # or: npm run ios
+# after changing android.package / ios.bundleIdentifier in app.json, regenerate the native folders first:
+# npx expo prebuild --clean
 ```
 
 ### Other useful commands

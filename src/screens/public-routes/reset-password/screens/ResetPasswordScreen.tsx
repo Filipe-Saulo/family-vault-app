@@ -1,5 +1,5 @@
 import { useNavigation } from '@react-navigation/native';
-import { KeyboardAvoidingView, Platform, ScrollView } from 'react-native';
+import { KeyboardAvoidingView, ScrollView } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Button } from '@/components/ui/button';
@@ -14,7 +14,8 @@ export function ResetPasswordScreen() {
     <SafeAreaView className="flex-1 bg-background">
       <KeyboardAvoidingView
         className="flex-1"
-        behavior={Platform.select({ ios: 'padding', android: undefined })}>
+        // Android draws edge-to-edge (SDK 57), so the window no longer shrinks for the keyboard: pad on both.
+        behavior="padding">
         <ScrollView contentContainerClassName="grow justify-center px-6" keyboardShouldPersistTaps="handled">
           <Text variant="h1" className="mb-8">
             Redefinir senha
