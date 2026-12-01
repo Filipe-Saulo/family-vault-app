@@ -1,3 +1,4 @@
+import { t } from '@/i18n';
 import { formatUtcDateTime } from '@/lib/gmail';
 import type { McpToken } from '@/types/entities/mcp-token';
 
@@ -11,11 +12,11 @@ export const MAX_ACTIVE_MCP_TOKENS = 5;
 
 export function describeMcpTokenExpiry(token: Pick<McpToken, 'expiresAt' | 'isExpired'>): string {
   const date = formatUtcDateTime(token.expiresAt);
-  return token.isExpired ? `Venceu em ${date}` : `Vence em ${date}`;
+  return token.isExpired ? t('mcpTokens.expiredAt', { date }) : t('mcpTokens.expiresAt', { date });
 }
 
 export function describeMcpTokenLastUse(token: Pick<McpToken, 'lastUsedAt'>): string {
-  return token.lastUsedAt ? `Último uso em ${formatUtcDateTime(token.lastUsedAt)}` : 'Nunca usado';
+  return token.lastUsedAt ? t('mcpTokens.lastUse', { date: formatUtcDateTime(token.lastUsedAt) }) : t('mcpTokens.neverUsed');
 }
 
 export function countActiveMcpTokens(tokens: Pick<McpToken, 'isExpired'>[] | undefined): number {

@@ -1,6 +1,7 @@
 import { useNavigation } from '@react-navigation/native';
 import { Image, KeyboardAvoidingView, ScrollView } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { useTranslation } from 'react-i18next';
 
 import { GoogleSignInButton } from '@/components/GoogleSignInButton';
 import { Button } from '@/components/ui/button';
@@ -9,6 +10,7 @@ import { Text } from '@/components/ui/text';
 import { LoginContainer } from '../containers/LoginContainer';
 
 export function LoginScreen() {
+  const { t } = useTranslation();
   const navigation = useNavigation();
 
   return (
@@ -33,16 +35,15 @@ export function LoginScreen() {
           <GoogleSignInButton />
 
           <Button variant="link" className="mt-2" onPress={() => navigation.navigate('forgotPassword' as never)}>
-            <Text>Esqueci minha senha</Text>
+            <Text>{t('login.forgotPassword')}</Text>
           </Button>
 
           <Button variant="link" className="mt-2" onPress={() => navigation.navigate('register' as never)}>
-            <Text>Não tem conta? Cadastre-se</Text>
+            <Text>{t('login.noAccount')}</Text>
           </Button>
 
           <Text className="mt-4 text-center text-xs text-muted-foreground">
-            Este projeto roda num servidor gratuito, que desliga quando fica sem uso. Por isso o primeiro acesso pode
-            levar alguns segundos e, se der erro, é só tentar de novo; depois disso, tudo funciona normalmente.
+            {t('login.freeServerNotice')}
           </Text>
         </ScrollView>
       </KeyboardAvoidingView>

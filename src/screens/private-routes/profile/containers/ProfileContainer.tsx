@@ -1,6 +1,7 @@
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { View } from 'react-native';
+import { useTranslation } from 'react-i18next';
 
 import { Button } from '@/components/ui/button';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
@@ -12,9 +13,11 @@ import { useMe } from '@/services/user/get-me-service';
 import { useAuthStore } from '@/store/authStore';
 import { useTutorialStore } from '@/store/tutorialStore';
 
+import { LanguageToggle } from '../components/LanguageToggle';
 import { ThemeToggle } from '../components/ThemeToggle';
 
 export function ProfileContainer() {
+  const { t } = useTranslation();
   const navigation = useNavigation<NativeStackNavigationProp<ProfileStackRoutes>>();
   const userId = useAuthStore((state) => state.userId);
   const openTutorial = useTutorialStore((state) => state.openTutorial);
@@ -37,36 +40,38 @@ export function ProfileContainer() {
         </View>
       ) : (
         <Text variant="muted" className="text-xs">
-          ID da conta: {userId}
+          {t('profile.accountId', { id: userId })}
         </Text>
       )}
 
       <Button variant="outline" onPress={() => navigation.navigate('profileEdit')}>
-        <Text>Editar perfil</Text>
+        <Text>{t('profile.edit')}</Text>
       </Button>
 
       <Button variant="outline" onPress={() => navigation.navigate('changePassword')}>
-        <Text>Trocar senha</Text>
+        <Text>{t('profile.changePassword')}</Text>
       </Button>
 
       <Button variant="outline" onPress={() => navigation.navigate('mcpTokens')}>
-        <Text>Tokens do MCP</Text>
+        <Text>{t('profile.mcpTokens')}</Text>
       </Button>
 
       <Button variant="outline" onPress={openTutorial}>
-        <Text>Ver tutorial</Text>
+        <Text>{t('profile.viewTutorial')}</Text>
       </Button>
 
       <ThemeToggle />
 
+      <LanguageToggle />
+
       <ConfirmDialog
         trigger={
           <Button variant="destructive">
-            <Text>Excluir conta</Text>
+            <Text>{t('profile.deleteAccount')}</Text>
           </Button>
         }
-        title="Excluir conta"
-        description="Tem certeza que deseja excluir sua conta? Essa ação não pode ser desfeita."
+        title={t('profile.deleteAccount')}
+        description={t('profile.deleteAccountConfirm')}
         isConfirming={isDeleting}
         errorMessage={deleteError?.message}
         onOpen={resetDelete}
@@ -74,7 +79,7 @@ export function ProfileContainer() {
       />
 
       <Button onPress={() => logout()}>
-        <Text>Sair</Text>
+        <Text>{t('profile.signOut')}</Text>
       </Button>
     </View>
   );

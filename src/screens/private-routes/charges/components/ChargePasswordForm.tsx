@@ -1,5 +1,6 @@
 import { Controller, type Control, type FieldErrors } from 'react-hook-form';
 import { ScrollView, View } from 'react-native';
+import { useTranslation } from 'react-i18next';
 
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -31,17 +32,19 @@ export function ChargePasswordForm({
   isSubmitting,
   apiError,
 }: ChargePasswordFormProps) {
+  const { t } = useTranslation();
   return (
     <ScrollView contentContainerClassName="gap-4 pb-8" keyboardShouldPersistTaps="handled">
       <Text variant="muted" className="text-sm">
-        O PDF desta conta está protegido por senha.{sender ? ` Enviado por ${sender}.` : ''}
+        {t('chargePassword.intro')}
+        {sender ? ` ${t('chargePassword.sentBy', { sender })}` : ''}
       </Text>
       {attemptsLabel && <Text className="text-sm font-medium">{attemptsLabel}</Text>}
 
       {apiError && <Text className="text-center text-sm text-error">{apiError.message}</Text>}
 
       <View className="gap-1.5">
-        <Label nativeID="charge-password-label">Senha do PDF</Label>
+        <Label nativeID="charge-password-label">{t('chargePassword.pdfPassword')}</Label>
         <Controller
           control={control}
           name="password"
@@ -64,7 +67,7 @@ export function ChargePasswordForm({
       {showRemember && (
         <View className="flex-row items-center justify-between gap-3">
           <Label nativeID="charge-remember-label" className="flex-1">
-            Lembrar para este remetente
+            {t('chargePassword.remember')}
           </Label>
           <Controller
             control={control}
@@ -82,10 +85,10 @@ export function ChargePasswordForm({
       )}
 
       <Button onPress={onSubmit} disabled={isSubmitting}>
-        <Text>{isSubmitting ? 'Enviando...' : 'Enviar senha'}</Text>
+        <Text>{isSubmitting ? t('common.sending') : t('chargePassword.submit')}</Text>
       </Button>
       <Button variant="outline" onPress={onInformAmount} disabled={isSubmitting}>
-        <Text>Informar o valor em vez da senha</Text>
+        <Text>{t('chargePassword.informAmountInstead')}</Text>
       </Button>
     </ScrollView>
   );

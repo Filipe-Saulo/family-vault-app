@@ -2,6 +2,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import * as DocumentPicker from 'expo-document-picker';
 import * as ImagePicker from 'expo-image-picker';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { t } from '@/i18n';
 
 import { ACCEPTED_DOCUMENT_TYPES, prepareUploadFile, type PickedAsset } from '@/lib/charge-upload-file';
 import { useUploadStatus } from '@/services/charge/get-upload-status-service';
@@ -30,7 +31,7 @@ async function pickAsset(source: UploadSource): Promise<PickedAsset | { error: s
   if (source === 'camera') {
     const permission = await ImagePicker.requestCameraPermissionsAsync();
     if (!permission.granted) {
-      return { error: 'Permita o acesso à câmera nas configurações do aparelho para fotografar a conta.' };
+      return { error: t('chargeUpload.cameraPermission') };
     }
   }
 
@@ -96,7 +97,7 @@ export function useChargeUpload() {
       try {
         picked = await pickAsset(source);
       } catch {
-        setPickError('Não foi possível abrir o arquivo. Tente de novo.');
+        setPickError(t('chargeUpload.openFailed'));
         return;
       }
       if (!picked) return;

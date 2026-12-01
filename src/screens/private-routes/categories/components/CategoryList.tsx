@@ -1,5 +1,6 @@
 import { memo, useCallback } from 'react';
 import { ActivityIndicator, FlatList, View } from 'react-native';
+import { useTranslation } from 'react-i18next';
 
 import { Button } from '@/components/ui/button';
 import { ErrorState } from '@/components/ErrorState';
@@ -15,6 +16,7 @@ interface CategoryRowProps {
 }
 
 const CategoryRow = memo(function CategoryRow({ category, canModify, onEdit, onDelete }: CategoryRowProps) {
+  const { t } = useTranslation();
   return (
     <Card>
       <CardContent className="flex-row items-center justify-between gap-3">
@@ -23,7 +25,7 @@ const CategoryRow = memo(function CategoryRow({ category, canModify, onEdit, onD
             <Text className="font-medium">{category.description}</Text>
             {category.isGlobal && (
               <View className="rounded-full bg-secondary px-2 py-0.5">
-                <Text className="text-xs text-secondary-foreground">Global</Text>
+                <Text className="text-xs text-secondary-foreground">{t('categories.global')}</Text>
               </View>
             )}
           </View>
@@ -37,17 +39,17 @@ const CategoryRow = memo(function CategoryRow({ category, canModify, onEdit, onD
               variant="outline"
               size="sm"
               accessibilityRole="button"
-              accessibilityLabel={`Editar categoria ${category.description}`}
+              accessibilityLabel={t('categories.editA11y', { name: category.description })}
               onPress={() => onEdit(category)}>
-              <Text>Editar</Text>
+              <Text>{t('common.edit')}</Text>
             </Button>
             <Button
               variant="destructive"
               size="sm"
               accessibilityRole="button"
-              accessibilityLabel={`Excluir categoria ${category.description}`}
+              accessibilityLabel={t('categories.deleteA11y', { name: category.description })}
               onPress={() => onDelete(category)}>
-              <Text>Excluir</Text>
+              <Text>{t('common.delete')}</Text>
             </Button>
           </View>
         )}
@@ -89,6 +91,7 @@ export function CategoryList({
   onEdit,
   onDelete,
 }: CategoryListProps) {
+  const { t } = useTranslation();
   const renderItem = useCallback(
     ({ item }: { item: Category }) => (
       <CategoryRow category={item} canModify={canModify(item)} onEdit={onEdit} onDelete={onDelete} />
@@ -120,7 +123,7 @@ export function CategoryList({
       onEndReachedThreshold={0.5}
       ListEmptyComponent={
         <Text variant="muted" className="mt-8 text-center">
-          Nenhuma categoria encontrada.
+          {t('categories.empty')}
         </Text>
       }
       ListFooterComponent={

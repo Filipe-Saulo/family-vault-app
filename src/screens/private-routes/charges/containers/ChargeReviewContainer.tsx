@@ -5,6 +5,8 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useEffect, useMemo, useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import { View } from 'react-native';
+import { useTranslation } from 'react-i18next';
+import { t as translate } from '@/i18n';
 
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { Label } from '@/components/ui/label';
@@ -23,14 +25,15 @@ import { PurposeCode } from '@/types/enums/purpose-code';
 import { ChargeReviewForm } from '../components/ChargeReviewForm';
 import { NewCategoryDialog } from '../components/NewCategoryDialog';
 
-export const CONFIRMED_NOTICE = 'Conta confirmada. A despesa foi criada em Transações.';
-export const DISMISSED_NOTICE = 'Conta descartada.';
+export const confirmedNotice = () => translate('chargeReview.confirmedNotice');
+export const dismissedNotice = () => translate('chargeReview.dismissedNotice');
 
 interface ChargeReviewContainerProps {
   charge: Charge;
 }
 
 export function ChargeReviewContainer({ charge }: ChargeReviewContainerProps) {
+  const { t } = useTranslation();
   const navigation = useNavigation<NativeStackNavigationProp<ChargesStackRoutes>>();
   const queryClient = useQueryClient();
   const [isDismissOpen, setIsDismissOpen] = useState(false);
@@ -99,7 +102,7 @@ export function ChargeReviewContainer({ charge }: ChargeReviewContainerProps) {
           queryClient.invalidateQueries({ queryKey: ['charges'] });
           queryClient.invalidateQueries({ queryKey: ['transactions'] });
           queryClient.invalidateQueries({ queryKey: ['dashboardSummary'] });
-          navigation.popTo('charges', { notice: CONFIRMED_NOTICE });
+          navigation.popTo('charges', { notice: confirmedNotice() });
         },
         onError: refreshCharges,
       }
@@ -114,7 +117,7 @@ export function ChargeReviewContainer({ charge }: ChargeReviewContainerProps) {
           setIsDismissOpen(false);
           queryClient.invalidateQueries({ queryKey: ['charges'] });
           if (isFromGmail && ignoreSender) queryClient.invalidateQueries({ queryKey: ['gmail', 'ignored-senders'] });
-          navigation.popTo('charges', { notice: DISMISSED_NOTICE });
+          navigation.popTo('charges', { notice: dismissedNotice() });
         },
         onError: refreshCharges,
       }
@@ -144,13 +147,13 @@ export function ChargeReviewContainer({ charge }: ChargeReviewContainerProps) {
       <ConfirmDialog
         open={isDismissOpen}
         onOpenChange={setIsDismissOpen}
-        title="Descartar conta"
-        description="A conta sai da lista e nenhuma despesa é criada. Essa ação não pode ser desfeita."
-        confirmLabel="Descartar"
+        title={t('chargeReview.dismissTitle')}
+        description={t('chargeReview.dismissDescription')}
+        confirmLabel={t('chargeReview.dismiss')}
         isConfirming={isDismissing}
         errorMessage={dismissError?.message}
-        confirmingLabel="Descartando..."
-        cancelLabel="Cancelar"
+        confirmingLabel={t('chargeReview.dismissing')}
+        cancelLabel={t('common.cancel')}
         onOpen={() => {
           resetDismiss();
           setIgnoreSender(false);
@@ -159,7 +162,7 @@ export function ChargeReviewContainer({ charge }: ChargeReviewContainerProps) {
         {isFromGmail && (
           <View className="flex-row items-center justify-between gap-3">
             <Label nativeID="ignore-sender" className="flex-1">
-              Ignorar este remetente nas próximas verificações do Gmail
+              {t('chargeReview.ignoreSender')}
             </Label>
             <Switch
               checked={ignoreSender}

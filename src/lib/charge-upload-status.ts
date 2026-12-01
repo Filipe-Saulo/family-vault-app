@@ -1,3 +1,4 @@
+import { t } from '@/i18n';
 import type { Charge, ChargeFailure } from '@/types/entities/charge';
 
 export type UploadStatus =
@@ -19,7 +20,7 @@ export function resolveUploadStatus(
   }
   const failure = failures.find((item) => item.documentId === documentId);
   if (failure) {
-    return { kind: 'failed', reason: failure.failureReason ?? 'Não foi possível processar o documento.' };
+    return { kind: 'failed', reason: failure.failureReason ?? t('chargeFailure.processFailed') };
   }
   return { kind: 'processing' };
 }

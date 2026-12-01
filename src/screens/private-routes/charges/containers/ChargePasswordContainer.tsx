@@ -3,6 +3,7 @@ import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { type InfiniteData, useQueryClient } from '@tanstack/react-query';
 import { useForm } from 'react-hook-form';
+import { t as translate } from '@/i18n';
 
 import { buildPasswordBody, canRememberForSender, formatAttemptsRemaining } from '@/lib/charge-upload-failure';
 import type { ChargesStackRoutes } from '@/navigation/private-routes/charges-stack/chargesRoutes';
@@ -16,8 +17,7 @@ import type { PagedResult } from '@/types/entities/paged-result';
 
 import { ChargePasswordForm } from '../components/ChargePasswordForm';
 
-export const PASSWORD_ACCEPTED_NOTICE =
-  'Senha enviada. A conta aparece em "Para revisar" assim que a leitura terminar.';
+export const passwordAcceptedNotice = () => translate('chargePassword.accepted');
 
 interface ChargePasswordContainerProps {
   failure: ChargeFailure;
@@ -57,7 +57,7 @@ export function ChargePasswordContainer({ failure }: ChargePasswordContainerProp
       {
         onSuccess: () => {
           queryClient.invalidateQueries({ queryKey: ['charges'] });
-          navigation.popTo('charges', { notice: PASSWORD_ACCEPTED_NOTICE });
+          navigation.popTo('charges', { notice: passwordAcceptedNotice() });
         },
         onError: refreshFailures,
       }

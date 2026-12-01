@@ -1,5 +1,7 @@
 import { memo, useCallback, type ReactElement } from 'react';
 import { ActivityIndicator, FlatList, View } from 'react-native';
+import { useTranslation } from 'react-i18next';
+import { formatShortDateTime } from '@/lib/gmail';
 
 import { ErrorState } from '@/components/ErrorState';
 import { Button } from '@/components/ui/button';
@@ -8,11 +10,9 @@ import { Text } from '@/components/ui/text';
 import { formatAttemptsRemaining, isPasswordRequired, parseReceivedAt } from '@/lib/charge-upload-failure';
 import type { ChargeFailure } from '@/types/entities/charge';
 
-const dateTimeFormatter = new Intl.DateTimeFormat('pt-BR', { dateStyle: 'short', timeStyle: 'short' });
-
 function formatReceivedAt(value: string): string {
   const date = parseReceivedAt(value);
-  return date ? dateTimeFormatter.format(date) : value.slice(0, 10);
+  return date ? formatShortDateTime(date) : value.slice(0, 10);
 }
 
 interface ChargeFailureRowProps {
@@ -30,6 +30,7 @@ const ChargeFailureRow = memo(function ChargeFailureRow({
   onInformPassword,
   onInformAmount,
 }: ChargeFailureRowProps) {
+  const { t } = useTranslation();
   const isUpload = failure.source === 'Upload';
   const needsPassword = isPasswordRequired(failure);
   const attempts = needsPassword ? formatAttemptsRemaining(failure.passwordAttemptsRemaining) : null;
@@ -37,10 +38,14 @@ const ChargeFailureRow = memo(function ChargeFailureRow({
   return (
     <Card>
       <CardContent className="gap-2">
-        <Text className="font-medium">{failure.failureReason ?? 'Não foi possível processar o documento.'}</Text>
+        <Text className="font-medium">{failure.failureReason ?? t('chargeFailure.processFailed')}</Text>
         <Text variant="muted" className="text-xs">
-          {isUpload ? 'Enviado' : `De ${failure.sender ?? 'remetente desconhecido'}`} em{' '}
-          {formatReceivedAt(failure.receivedAt)}
+          {isUpload
+            ? t('chargeFailure.sentOn', { date: formatReceivedAt(failure.receivedAt) })
+            : t('chargeFailure.fromOn', {
+                sender: failure.sender ?? t('chargeFailure.unknownSender'),
+                date: formatReceivedAt(failure.receivedAt),
+              })}
         </Text>
         {needsPassword ? (
           <>
@@ -55,25 +60,25 @@ const ChargeFailureRow = memo(function ChargeFailureRow({
                 variant="outline"
                 size="sm"
                 accessibilityRole="button"
-                accessibilityLabel="Informar a senha do PDF"
+                accessibilityLabel={t('chargeFailure.informPasswordA11y')}
                 onPress={() => onInformPassword(failure)}>
-                <Text>Informar senha</Text>
+                <Text>{t('chargeFailure.informPassword')}</Text>
               </Button>
               <Button
                 className="flex-1"
                 variant="outline"
                 size="sm"
                 accessibilityRole="button"
-                accessibilityLabel="Informar o valor da conta"
+                accessibilityLabel={t('chargeFailure.informAmountA11y')}
                 onPress={() => onInformAmount(failure)}>
-                <Text>Informar valor</Text>
+                <Text>{t('chargeFailure.informAmount')}</Text>
               </Button>
             </View>
           </>
         ) : (
           <>
             <Text variant="muted" className="text-xs">
-              Lance a despesa à mão em Transações{isUpload ? ' ou escolha o mesmo arquivo para tentar de novo.' : '.'}
+              {isUpload ? t('chargeFailure.manualOrRetry') : t('chargeFailure.manualOnly')}
             </Text>
             {isUpload && (
               <Button
@@ -81,9 +86,9 @@ const ChargeFailureRow = memo(function ChargeFailureRow({
                 size="sm"
                 disabled={isResending}
                 accessibilityRole="button"
-                accessibilityLabel="Escolher o arquivo para enviar de novo"
+                accessibilityLabel={t('chargeFailure.chooseFileA11y')}
                 onPress={onResend}>
-                <Text>Escolher arquivo</Text>
+                <Text>{t('chargeFailure.chooseFile')}</Text>
               </Button>
             )}
           </>
@@ -131,6 +136,7 @@ export function ChargeFailureList({
   onInformPassword,
   onInformAmount,
 }: ChargeFailureListProps) {
+  const { t } = useTranslation();
   const renderItem = useCallback(
     ({ item }: { item: ChargeFailure }) => (
       <ChargeFailureRow
@@ -154,7 +160,7 @@ export function ChargeFailureList({
     <ErrorState message={errorMessage} onRetry={onRetry} />
   ) : (
     <Text variant="muted" className="mt-8 text-center">
-      Nenhum documento com falha.
+      {t('chargeFailure.empty')}
     </Text>
   );
 

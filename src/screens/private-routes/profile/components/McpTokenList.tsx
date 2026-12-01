@@ -1,4 +1,5 @@
 import { ActivityIndicator, View } from 'react-native';
+import { useTranslation } from 'react-i18next';
 
 import { ErrorState } from '@/components/ErrorState';
 import { Button } from '@/components/ui/button';
@@ -15,13 +16,14 @@ interface McpTokenListProps {
 }
 
 export function McpTokenList({ tokens, isLoading, errorMessage, onRetry, onRevoke }: McpTokenListProps) {
+  const { t } = useTranslation();
   if (isLoading) return <ActivityIndicator />;
   // A failed refetch keeps the list on screen, so revoking stays possible.
   if (errorMessage && !tokens?.length) return <ErrorState message={errorMessage} onRetry={onRetry} />;
   if (!tokens?.length) {
     return (
       <Text variant="muted" className="text-sm">
-        Nenhum token criado.
+        {t('mcpTokens.empty')}
       </Text>
     );
   }
@@ -43,9 +45,9 @@ export function McpTokenList({ tokens, isLoading, errorMessage, onRetry, onRevok
           <Button
             variant="outline"
             size="sm"
-            accessibilityLabel={`Revogar o token ${token.name}`}
+            accessibilityLabel={t('mcpTokens.revokeA11y', { name: token.name })}
             onPress={() => onRevoke(token)}>
-            <Text>Revogar</Text>
+            <Text>{t('mcpTokens.revoke')}</Text>
           </Button>
         </View>
       ))}

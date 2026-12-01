@@ -1,3 +1,4 @@
+import { t } from '@/i18n';
 // The API accepts PDF, JPEG and PNG up to 10 MB (it checks the first bytes, not the declared type).
 export const MAX_UPLOAD_BYTES = 10 * 1024 * 1024;
 
@@ -48,10 +49,10 @@ function resolveType(asset: PickedAsset): string | undefined {
 export function prepareUploadFile(asset: PickedAsset): PrepareUploadResult {
   const type = resolveType(asset);
   if (!type || !ACCEPTED_DOCUMENT_TYPES.includes(type)) {
-    return { error: 'Tipo de arquivo não suportado. Envie um PDF, JPEG ou PNG.' };
+    return { error: t('upload.unsupportedType') };
   }
   if (asset.size != null && asset.size > MAX_UPLOAD_BYTES) {
-    return { error: 'O arquivo excede o tamanho máximo de 10 MB.' };
+    return { error: t('upload.tooLarge') };
   }
   return { file: { uri: asset.uri, name: asset.name || FALLBACK_NAMES[type], type } };
 }

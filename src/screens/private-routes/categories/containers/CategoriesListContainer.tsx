@@ -2,6 +2,7 @@ import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useQueryClient } from '@tanstack/react-query';
 import { useCallback, useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { hasPermission, hasRole } from '@/lib/permissions';
@@ -16,6 +17,7 @@ import { CategoryList } from '../components/CategoryList';
 const PAGE_SIZE = 20;
 
 export function CategoriesListContainer() {
+  const { t } = useTranslation();
   const navigation = useNavigation<NativeStackNavigationProp<CategoriesStackRoutes>>();
   const queryClient = useQueryClient();
   const [categoryToDelete, setCategoryToDelete] = useState<Category | null>(null);
@@ -95,8 +97,8 @@ export function CategoriesListContainer() {
       <ConfirmDialog
         open={categoryToDelete !== null}
         onOpenChange={(open) => !open && setCategoryToDelete(null)}
-        title="Excluir categoria"
-        description={`Tem certeza que deseja excluir "${categoryToDelete?.description ?? ''}"? Essa ação não pode ser desfeita.`}
+        title={t('categories.deleteTitle')}
+        description={t('categories.deleteConfirm', { name: categoryToDelete?.description ?? '' })}
         isConfirming={isDeleting}
         errorMessage={deleteError?.message}
         onOpen={resetDelete}

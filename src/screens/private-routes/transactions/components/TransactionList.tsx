@@ -1,5 +1,6 @@
 import { memo, useCallback } from 'react';
 import { ActivityIndicator, FlatList, View } from 'react-native';
+import { useTranslation } from 'react-i18next';
 
 import { Button } from '@/components/ui/button';
 import { ErrorState } from '@/components/ErrorState';
@@ -23,6 +24,7 @@ const TransactionRow = memo(function TransactionRow({
   onEdit,
   onDelete,
 }: TransactionRowProps) {
+  const { t } = useTranslation();
   const isIncome = transaction.transactionType.code === PurposeCode.Income;
 
   return (
@@ -47,17 +49,17 @@ const TransactionRow = memo(function TransactionRow({
                 variant="outline"
                 size="sm"
                 accessibilityRole="button"
-                accessibilityLabel={`Editar transação ${transaction.description}`}
+                accessibilityLabel={t('transactions.editA11y', { name: transaction.description })}
                 onPress={() => onEdit(transaction)}>
-                <Text>Editar</Text>
+                <Text>{t('common.edit')}</Text>
               </Button>
               <Button
                 variant="destructive"
                 size="sm"
                 accessibilityRole="button"
-                accessibilityLabel={`Excluir transação ${transaction.description}`}
+                accessibilityLabel={t('transactions.deleteA11y', { name: transaction.description })}
                 onPress={() => onDelete(transaction)}>
-                <Text>Excluir</Text>
+                <Text>{t('common.delete')}</Text>
               </Button>
             </View>
           )}
@@ -100,6 +102,7 @@ export function TransactionList({
   onEdit,
   onDelete,
 }: TransactionListProps) {
+  const { t } = useTranslation();
   const renderItem = useCallback(
     ({ item }: { item: Transaction }) => (
       <TransactionRow transaction={item} canModify={canModify(item)} onEdit={onEdit} onDelete={onDelete} />
@@ -131,7 +134,7 @@ export function TransactionList({
       onEndReachedThreshold={0.5}
       ListEmptyComponent={
         <Text variant="muted" className="mt-8 text-center">
-          Nenhuma transação encontrada.
+          {t('transactions.empty')}
         </Text>
       }
       ListFooterComponent={

@@ -4,6 +4,7 @@ import { formatDateOnlyBR, getMonthRange } from '@/lib/month-range';
 import { useDashboardSummary } from '@/services/dashboard/get-dashboard-summary-service';
 import { useState } from 'react';
 import { ActivityIndicator, View } from 'react-native';
+import { useTranslation } from 'react-i18next';
 
 import { DashboardCategoryBreakdown } from '../components/DashboardCategoryBreakdown';
 import { DashboardFilterButton } from '../components/DashboardFilterButton';
@@ -15,6 +16,8 @@ type AppliedFilter =
   | { mode: 'range'; startDate: string; endDate: string };
 
 export function DashboardContainer() {
+  // Re-renders on language change: the month label is formatted outside React.
+  useTranslation();
   const [filter, setFilter] = useState<AppliedFilter>({ mode: 'month', offset: 0 });
   const [dialogOpen, setDialogOpen] = useState(false);
 

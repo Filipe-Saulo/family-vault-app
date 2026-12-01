@@ -1,4 +1,5 @@
 import { Image } from 'react-native';
+import { useTranslation } from 'react-i18next';
 
 import { Button } from '@/components/ui/button';
 import {
@@ -16,6 +17,7 @@ const logo = require('../../assets/logo.png');
 
 /** The app's own take on Alert.alert with a single OK, so the message keeps the app's look. */
 export function NoticeDialog() {
+  const { t } = useTranslation();
   const notice = useNoticeStore((state) => state.notice);
   const closeNotice = useNoticeStore((state) => state.closeNotice);
 
@@ -33,7 +35,7 @@ export function NoticeDialog() {
         </DialogHeader>
         <DialogFooter>
           <Button onPress={closeNotice}>
-            <Text>OK</Text>
+            <Text>{t('common.ok')}</Text>
           </Button>
         </DialogFooter>
       </DialogContent>

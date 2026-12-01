@@ -1,5 +1,6 @@
 import { Camera, FileText, Image as ImageIcon } from 'lucide-react-native';
 import { ActivityIndicator, View } from 'react-native';
+import { useTranslation } from 'react-i18next';
 
 import { ErrorState } from '@/components/ErrorState';
 import { Button } from '@/components/ui/button';
@@ -31,12 +32,13 @@ function StatusMessage({
   onReview,
   onRetryStatus,
 }: Pick<ChargeUploadPanelProps, 'status' | 'statusErrorMessage' | 'timedOut' | 'onReview' | 'onRetryStatus'>) {
+  const { t } = useTranslation();
   if (status?.kind === 'ready') {
     return (
       <View className="gap-2">
-        <Text className="text-sm text-success">A conta está pronta para revisão.</Text>
+        <Text className="text-sm text-success">{t('chargeUpload.ready')}</Text>
         <Button size="sm" onPress={() => onReview(status.charge)}>
-          <Text>Revisar agora</Text>
+          <Text>{t('chargeUpload.reviewNow')}</Text>
         </Button>
       </View>
     );
@@ -44,7 +46,7 @@ function StatusMessage({
   if (status?.kind === 'already-handled') {
     return (
       <Text className="text-sm">
-        Este arquivo já foi enviado e a conta foi {status.charge.status === 'Confirmed' ? 'confirmada' : 'descartada'}.
+        {status.charge.status === 'Confirmed' ? t('chargeUpload.alreadyConfirmed') : t('chargeUpload.alreadyDismissed')}
       </Text>
     );
   }
@@ -53,7 +55,7 @@ function StatusMessage({
       <View className="gap-1">
         <Text className="text-sm text-error">{status.reason}</Text>
         <Text variant="muted" className="text-xs">
-          Envie outro arquivo ou lance a despesa à mão em Transações.
+          {t('chargeUpload.sendAnother')}
         </Text>
       </View>
     );
@@ -64,15 +66,14 @@ function StatusMessage({
   if (timedOut) {
     return (
       <Text variant="muted" className="text-sm">
-        A leitura está demorando. A conta aparece em &quot;Para revisar&quot; quando ficar pronta. Não aparece se o
-        arquivo não for uma conta, ou se ele já tinha sido enviado e a conta já foi confirmada ou descartada.
+        {t('chargeUpload.slow')}
       </Text>
     );
   }
   return (
     <View className="flex-row items-center gap-2">
       <ActivityIndicator />
-      <Text className="text-sm">Lendo a conta. Isso leva alguns segundos.</Text>
+      <Text className="text-sm">{t('chargeUpload.reading')}</Text>
     </View>
   );
 }
@@ -89,47 +90,48 @@ export function ChargeUploadPanel({
   statusErrorMessage,
   timedOut,
 }: ChargeUploadPanelProps) {
+  const { t } = useTranslation();
   return (
     <Card className="mb-4">
       <CardContent className="gap-3">
-        <Text className="font-medium">Enviar conta</Text>
+        <Text className="font-medium">{t('chargeUpload.title')}</Text>
         <View className="flex-row gap-2">
           <Button
             className="flex-1"
             variant="outline"
             size="sm"
             disabled={isUploading}
-            accessibilityLabel="Enviar PDF ou imagem"
+            accessibilityLabel={t('chargeUpload.fileA11y')}
             onPress={() => onPick('file')}>
             <Icon as={FileText} />
-            <Text>Arquivo</Text>
+            <Text>{t('chargeUpload.file')}</Text>
           </Button>
           <Button
             className="flex-1"
             variant="outline"
             size="sm"
             disabled={isUploading}
-            accessibilityLabel="Fotografar a conta"
+            accessibilityLabel={t('chargeUpload.cameraA11y')}
             onPress={() => onPick('camera')}>
             <Icon as={Camera} />
-            <Text>Câmera</Text>
+            <Text>{t('chargeUpload.camera')}</Text>
           </Button>
           <Button
             className="flex-1"
             variant="outline"
             size="sm"
             disabled={isUploading}
-            accessibilityLabel="Escolher foto da galeria"
+            accessibilityLabel={t('chargeUpload.galleryA11y')}
             onPress={() => onPick('library')}>
             <Icon as={ImageIcon} />
-            <Text>Galeria</Text>
+            <Text>{t('chargeUpload.gallery')}</Text>
           </Button>
         </View>
 
         {isUploading && (
           <View className="flex-row items-center gap-2">
             <ActivityIndicator />
-            <Text className="text-sm">Enviando...</Text>
+            <Text className="text-sm">{t('common.sending')}</Text>
           </View>
         )}
 
@@ -147,7 +149,7 @@ export function ChargeUploadPanel({
 
         {(isTracking || errorMessage) && !isUploading && (
           <Button variant="ghost" size="sm" onPress={onClear}>
-            <Text>Fechar</Text>
+            <Text>{t('common.close')}</Text>
           </Button>
         )}
       </CardContent>

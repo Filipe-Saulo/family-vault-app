@@ -1,3 +1,4 @@
+import { t } from '@/i18n';
 import { useCallback, useEffect, useState } from 'react';
 
 export const RESEND_INTERVAL_SECONDS = 60;
@@ -8,7 +9,7 @@ export function getRemainingSeconds(sentAt: number, now: number, intervalSeconds
 }
 
 export function formatResendLabel(remaining: number) {
-  return remaining > 0 ? `Reenviar código em ${remaining} s` : 'Reenviar código';
+  return remaining > 0 ? t('resend.in', { seconds: remaining }) : t('resend.now');
 }
 
 // The first window starts at `initialSentAt` (the send made on the previous screen).

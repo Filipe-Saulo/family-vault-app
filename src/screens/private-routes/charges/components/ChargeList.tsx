@@ -1,16 +1,18 @@
 import { memo, useCallback, type ReactElement } from 'react';
 import { ActivityIndicator, FlatList, View } from 'react-native';
+import { useTranslation } from 'react-i18next';
+import { t as translate } from '@/i18n';
 
 import { ErrorState } from '@/components/ErrorState';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Text } from '@/components/ui/text';
-import { DUPLICATE_CHARGE_WARNING, EMAIL_BODY_LABEL } from '@/lib/charge-upload-failure';
+import { duplicateChargeWarning, emailBodyLabel } from '@/lib/charge-upload-failure';
 import { formatCurrency } from '@/lib/format';
 import { formatDateOnlyBR } from '@/lib/month-range';
 import type { Charge } from '@/types/entities/charge';
 
-export const DUPLICATE_WARNING = 'Possível duplicada: já há uma despesa com o mesmo valor e data próxima.';
+export const duplicateWarning = () => translate('charges.duplicateTransactionWarning');
 
 /** What "Aprovar" sends: the bill as read, with the suggested category. Null when something needs a person. */
 export function getQuickApproval(charge: Charge, expenseCategoryNames: Map<number, string>) {
@@ -51,7 +53,8 @@ const ChargeRow = memo(function ChargeRow({
   isApproving,
   approveErrorMessage,
 }: ChargeRowProps) {
-  const title = charge.description ?? charge.issuer ?? 'Conta sem descrição';
+  const { t } = useTranslation();
+  const title = charge.description ?? charge.issuer ?? t('charges.noDescription');
 
   return (
     <Card>
@@ -65,27 +68,27 @@ const ChargeRow = memo(function ChargeRow({
               </Text>
             )}
             <Text variant="muted" className="text-xs">
-              {charge.dueDate ? `Vence em ${formatDateOnlyBR(charge.dueDate.slice(0, 10))}` : 'Vencimento a preencher'}
+              {charge.dueDate ? t('charges.dueOn', { date: formatDateOnlyBR(charge.dueDate.slice(0, 10)) }) : t('charges.dueToFill')}
             </Text>
           </View>
           <Text className="font-medium text-error">
-            {charge.amount != null ? formatCurrency(charge.amount) : 'Valor a preencher'}
+            {charge.amount != null ? formatCurrency(charge.amount) : t('charges.amountToFill')}
           </Text>
         </View>
         {charge.possibleDuplicateTransactionId != null && (
-          <Text className="text-xs text-amber-600 dark:text-amber-400">{DUPLICATE_WARNING}</Text>
+          <Text className="text-xs text-amber-600 dark:text-amber-400">{duplicateWarning()}</Text>
         )}
         {charge.possibleDuplicateChargeId != null && (
-          <Text className="text-xs text-amber-600 dark:text-amber-400">{DUPLICATE_CHARGE_WARNING}</Text>
+          <Text className="text-xs text-amber-600 dark:text-amber-400">{duplicateChargeWarning()}</Text>
         )}
         {charge.extractionSource === 'EmailBody' && (
           <Text variant="muted" className="text-xs">
-            {EMAIL_BODY_LABEL}
+            {emailBodyLabel()}
           </Text>
         )}
         {suggestedCategoryName && (
           <Text variant="muted" className="text-xs">
-            Categoria sugerida: {suggestedCategoryName}
+            {t('charges.suggestedCategory', { name: suggestedCategoryName })}
           </Text>
         )}
         {approveErrorMessage && <Text className="text-xs text-error">{approveErrorMessage}</Text>}
@@ -95,10 +98,10 @@ const ChargeRow = memo(function ChargeRow({
               className="flex-1"
               size="sm"
               accessibilityRole="button"
-              accessibilityLabel={`Aprovar conta ${title}`}
+              accessibilityLabel={t('charges.approveA11y', { title })}
               disabled={isApproving}
               onPress={() => onApprove(charge)}>
-              <Text>{isApproving ? 'Aprovando...' : 'Aprovar'}</Text>
+              <Text>{isApproving ? t('charges.approving') : t('charges.approve')}</Text>
             </Button>
           )}
           <Button
@@ -106,10 +109,10 @@ const ChargeRow = memo(function ChargeRow({
             variant="outline"
             size="sm"
             accessibilityRole="button"
-            accessibilityLabel={`Revisar conta ${title}`}
+            accessibilityLabel={t('charges.reviewA11y', { title })}
             disabled={isApproving}
             onPress={() => onReview(charge)}>
-            <Text>Revisar</Text>
+            <Text>{t('charges.review')}</Text>
           </Button>
         </View>
       </CardContent>
@@ -159,6 +162,7 @@ export function ChargeList({
   approvingChargeIds,
   approveErrors,
 }: ChargeListProps) {
+  const { t } = useTranslation();
   const renderItem = useCallback(
     ({ item }: { item: Charge }) => (
       <ChargeRow
@@ -186,7 +190,7 @@ export function ChargeList({
     <ErrorState message={errorMessage} onRetry={onRetry} />
   ) : (
     <Text variant="muted" className="mt-8 text-center">
-      Nenhuma conta para revisar.
+      {t('charges.empty')}
     </Text>
   );
 

@@ -1,9 +1,11 @@
 import { z } from 'zod';
 
+import { msg } from '@/i18n/zod';
+
 // Same password rule as the registration form (and the API).
 export const passwordSchema = z
   .string()
-  .min(6, 'Senha deve ter no mínimo 6 caracteres.')
-  .regex(/\d/, 'Senha deve ter ao menos 1 número.')
-  .regex(/[a-z]/, 'Senha deve ter ao menos 1 letra minúscula.')
-  .regex(/[A-Z]/, 'Senha deve ter ao menos 1 letra maiúscula.');
+  .min(6, msg('validation.passwordMin'))
+  .regex(/\d/, msg('validation.passwordDigit'))
+  .regex(/[a-z]/, msg('validation.passwordLower'))
+  .regex(/[A-Z]/, msg('validation.passwordUpper'));

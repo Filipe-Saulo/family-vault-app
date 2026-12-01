@@ -1,6 +1,7 @@
 import { useNavigation } from '@react-navigation/native';
 import { KeyboardAvoidingView, ScrollView } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { useTranslation } from 'react-i18next';
 
 import { Button } from '@/components/ui/button';
 import { Text } from '@/components/ui/text';
@@ -8,6 +9,7 @@ import { Text } from '@/components/ui/text';
 import { ForgotPasswordContainer } from '../containers/ForgotPasswordContainer';
 
 export function ForgotPasswordScreen() {
+  const { t } = useTranslation();
   const navigation = useNavigation();
 
   return (
@@ -18,13 +20,13 @@ export function ForgotPasswordScreen() {
         behavior="padding">
         <ScrollView contentContainerClassName="grow justify-center px-6 py-8" keyboardShouldPersistTaps="handled">
           <Text variant="h1" className="mb-8">
-            Esqueci minha senha
+            {t('login.forgotPassword')}
           </Text>
 
           <ForgotPasswordContainer />
 
           <Button variant="link" className="mt-4" onPress={() => navigation.navigate('login' as never)}>
-            <Text>Voltar para o login</Text>
+            <Text>{t('common.backToLogin')}</Text>
           </Button>
         </ScrollView>
       </KeyboardAvoidingView>

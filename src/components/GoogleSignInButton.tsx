@@ -1,6 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useColorScheme } from 'nativewind';
 import { View } from 'react-native';
+import { useTranslation } from 'react-i18next';
 
 import { Button } from '@/components/ui/button';
 import { Text } from '@/components/ui/text';
@@ -9,6 +10,7 @@ import { useGoogleLogin } from '@/services/account/google-login-service';
 import { useAuthStore } from '@/store/authStore';
 
 export function GoogleSignInButton() {
+  const { t } = useTranslation();
   const { colorScheme } = useColorScheme();
   const setAuth = useAuthStore((state) => state.setAuth);
   const { mutate, isPending, error } = useGoogleLogin();
@@ -26,7 +28,7 @@ export function GoogleSignInButton() {
       {error && <Text className="text-center text-sm text-error">{error.message}</Text>}
       <Button variant="outline" onPress={onPress} disabled={isPending}>
         <Ionicons name="logo-google" size={18} color={NAV_THEME[colorScheme ?? 'light'].colors.text} />
-        <Text>{isPending ? 'Entrando...' : 'Entrar com Google'}</Text>
+        <Text>{isPending ? t('login.signingIn') : t('login.google')}</Text>
       </Button>
     </View>
   );

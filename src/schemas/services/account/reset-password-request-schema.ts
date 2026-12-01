@@ -1,5 +1,8 @@
 import { z } from 'zod';
 
+import { t } from '@/i18n';
+import { msg } from '@/i18n/zod';
+
 import { verificationCodeSchema } from './contact-issues';
 import { passwordSchema } from './password-schema';
 
@@ -8,10 +11,10 @@ export const resetPasswordRequestSchema = z
   .object({
     code: verificationCodeSchema,
     password: passwordSchema,
-    passwordConfirm: z.string().min(1, 'Confirmação de senha é obrigatória.'),
+    passwordConfirm: z.string().min(1, msg('validation.passwordConfirmRequired')),
   })
   .refine((data) => data.password === data.passwordConfirm, {
-    message: 'As senhas não coincidem.',
+    error: () => t('validation.passwordsMismatch'),
     path: ['passwordConfirm'],
   });
 

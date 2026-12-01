@@ -1,6 +1,7 @@
 import { useNavigation } from '@react-navigation/native';
 import { ArrowLeft } from 'lucide-react-native';
 import { View } from 'react-native';
+import { useTranslation } from 'react-i18next';
 
 import { Button } from '@/components/ui/button';
 import { Icon } from '@/components/ui/icon';
@@ -12,6 +13,7 @@ interface ScreenHeaderProps {
 
 // Title of a stacked screen with a back button, for the screens that would otherwise only have the system back.
 export function ScreenHeader({ title }: ScreenHeaderProps) {
+  const { t } = useTranslation();
   const navigation = useNavigation();
 
   return (
@@ -21,7 +23,7 @@ export function ScreenHeader({ title }: ScreenHeaderProps) {
           variant="ghost"
           size="icon"
           accessibilityRole="button"
-          accessibilityLabel="Voltar"
+          accessibilityLabel={t('common.back')}
           onPress={() => navigation.goBack()}>
           <Icon as={ArrowLeft} />
         </Button>

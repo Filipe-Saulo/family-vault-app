@@ -1,5 +1,6 @@
 import { Controller, type Control, type FieldErrors } from 'react-hook-form';
 import { View } from 'react-native';
+import { useTranslation } from 'react-i18next';
 
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -24,13 +25,14 @@ export function ProfileEditForm({
   apiError,
   successMessage,
 }: ProfileEditFormProps) {
+  const { t } = useTranslation();
   return (
     <View className="gap-4">
       {apiError && <Text className="text-center text-sm text-error">{apiError.message}</Text>}
       {successMessage && <Text className="text-center text-sm text-success">{successMessage}</Text>}
 
       <View className="gap-1.5">
-        <Label>Nome</Label>
+        <Label>{t('register.firstName')}</Label>
         <Controller
           control={control}
           name="firstName"
@@ -42,7 +44,7 @@ export function ProfileEditForm({
       </View>
 
       <View className="gap-1.5">
-        <Label>Sobrenome</Label>
+        <Label>{t('register.lastName')}</Label>
         <Controller
           control={control}
           name="lastName"
@@ -54,7 +56,7 @@ export function ProfileEditForm({
       </View>
 
       <View className="gap-1.5">
-        <Label>Idade</Label>
+        <Label>{t('register.age')}</Label>
         <Controller
           control={control}
           name="age"
@@ -75,7 +77,7 @@ export function ProfileEditForm({
       </View>
 
       <Button onPress={onSubmit} disabled={isSubmitting}>
-        <Text>{isSubmitting ? 'Salvando...' : 'Salvar'}</Text>
+        <Text>{isSubmitting ? t('common.saving') : t('common.save')}</Text>
       </Button>
     </View>
   );

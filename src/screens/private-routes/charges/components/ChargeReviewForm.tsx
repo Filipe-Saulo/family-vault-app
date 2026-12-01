@@ -3,6 +3,7 @@ import { Check, Copy } from 'lucide-react-native';
 import { useEffect, useState } from 'react';
 import { Controller, type Control, type FieldErrors } from 'react-hook-form';
 import { ScrollView, View } from 'react-native';
+import { useTranslation } from 'react-i18next';
 
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -13,14 +14,14 @@ import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Text } from '@/components/ui/text';
 import { formatBarcode, onlyDigits } from '@/lib/barcode';
-import { DUPLICATE_CHARGE_WARNING, EMAIL_BODY_WARNING } from '@/lib/charge-upload-failure';
+import { duplicateChargeWarning, emailBodyWarning } from '@/lib/charge-upload-failure';
 import { formatCurrency } from '@/lib/format';
 import type { ConfirmChargeRequestSchema } from '@/schemas/services/charge/confirm-charge-request-schema';
 import { useCharge } from '@/services/charge/get-charge-service';
 import type { Category } from '@/types/entities/category';
 import type { Charge } from '@/types/entities/charge';
 
-import { DUPLICATE_WARNING } from './ChargeList';
+import { duplicateWarning } from './ChargeList';
 
 interface DuplicateChargeNoticeProps {
   chargeId: number;
@@ -29,20 +30,21 @@ interface DuplicateChargeNoticeProps {
 
 // Only offers the button while the other charge is still waiting for review.
 function DuplicateChargeNotice({ chargeId, onOpen }: DuplicateChargeNoticeProps) {
+  const { t } = useTranslation();
   const { data: other } = useCharge(chargeId);
 
   return (
     <Card className="border-amber-500">
       <CardContent className="gap-2">
-        <Text className="text-sm text-amber-600 dark:text-amber-400">{DUPLICATE_CHARGE_WARNING}</Text>
+        <Text className="text-sm text-amber-600 dark:text-amber-400">{duplicateChargeWarning()}</Text>
         {other?.status === 'PendingReview' && (
           <Button
             variant="outline"
             size="sm"
             accessibilityRole="button"
-            accessibilityLabel="Abrir a outra conta em revisão"
+            accessibilityLabel={t('chargeReview.openOtherA11y')}
             onPress={() => onOpen(other)}>
-            <Text>Abrir a outra conta</Text>
+            <Text>{t('chargeReview.openOther')}</Text>
           </Button>
         )}
       </CardContent>
@@ -54,6 +56,7 @@ const COPIED_FEEDBACK_MS = 2000;
 
 // The line is shown grouped as printed on the slip, and copied as digits only, which is what banking apps accept.
 function BarcodeField({ barcode }: { barcode: string }) {
+  const { t } = useTranslation();
   const [copied, setCopied] = useState(false);
 
   useEffect(() => {
@@ -70,7 +73,7 @@ function BarcodeField({ barcode }: { barcode: string }) {
   return (
     <View className="gap-1.5">
       <Text variant="muted" className="text-sm">
-        Linha digitável
+        {t('chargeReview.barcode')}
       </Text>
       <Text className="font-mono text-sm leading-6" selectable>
         {formatBarcode(barcode)}
@@ -80,10 +83,10 @@ function BarcodeField({ barcode }: { barcode: string }) {
         size="sm"
         className="self-start"
         accessibilityRole="button"
-        accessibilityLabel="Copiar linha digitável"
+        accessibilityLabel={t('chargeReview.copyBarcodeA11y')}
         onPress={handleCopy}>
         <Icon as={copied ? Check : Copy} />
-        <Text>{copied ? 'Copiada' : 'Copiar'}</Text>
+        <Text>{copied ? t('chargeReview.copiedBarcode') : t('mcpTokens.copy')}</Text>
       </Button>
     </View>
   );
@@ -116,12 +119,13 @@ export function ChargeReviewForm({
   canSubmit,
   apiError,
 }: ChargeReviewFormProps) {
+  const { t } = useTranslation();
   return (
     <ScrollView contentContainerClassName="gap-4 pb-8" keyboardShouldPersistTaps="handled">
       {charge.extractionSource === 'EmailBody' && (
         <Card className="border-amber-500">
           <CardContent>
-            <Text className="text-sm text-amber-600 dark:text-amber-400">{EMAIL_BODY_WARNING}</Text>
+            <Text className="text-sm text-amber-600 dark:text-amber-400">{emailBodyWarning()}</Text>
           </CardContent>
         </Card>
       )}
@@ -133,7 +137,7 @@ export function ChargeReviewForm({
       {charge.possibleDuplicateTransactionId != null && (
         <Card className="border-amber-500">
           <CardContent>
-            <Text className="text-sm text-amber-600 dark:text-amber-400">{DUPLICATE_WARNING}</Text>
+            <Text className="text-sm text-amber-600 dark:text-amber-400">{duplicateWarning()}</Text>
           </CardContent>
         </Card>
       )}
@@ -149,7 +153,7 @@ export function ChargeReviewForm({
       {apiError && <Text className="text-center text-sm text-error">{apiError.message}</Text>}
 
       <View className="gap-1.5">
-        <Label nativeID="charge-description-label">Descrição</Label>
+        <Label nativeID="charge-description-label">{t('categories.description')}</Label>
         <Controller
           control={control}
           name="description"
@@ -158,7 +162,7 @@ export function ChargeReviewForm({
               value={value}
               onChangeText={onChange}
               onBlur={onBlur}
-              placeholder="Ex: Conta de luz"
+              placeholder={t('charges.descriptionPlaceholder')}
               aria-labelledby="charge-description-label"
             />
           )}
@@ -167,7 +171,7 @@ export function ChargeReviewForm({
       </View>
 
       <View className="gap-1.5">
-        <Label nativeID="charge-amount-label">Valor</Label>
+        <Label nativeID="charge-amount-label">{t('transactions.amount')}</Label>
         <Controller
           control={control}
           name="amount"
@@ -190,7 +194,7 @@ export function ChargeReviewForm({
       </View>
 
       <View className="gap-1.5">
-        <Label nativeID="charge-due-date-label">Vencimento</Label>
+        <Label nativeID="charge-due-date-label">{t('charges.dueDate')}</Label>
         <Controller
           control={control}
           name="dueDate"
@@ -202,7 +206,7 @@ export function ChargeReviewForm({
       </View>
 
       <View className="gap-1.5">
-        <Label>Categoria</Label>
+        <Label>{t('transactions.category')}</Label>
         <Controller
           control={control}
           name="categoryId"
@@ -213,7 +217,7 @@ export function ChargeReviewForm({
                 value={selected ? { value: String(selected.categoryId), label: selected.description } : undefined}
                 onValueChange={(option) => onChange(option ? Number(option.value) : undefined)}>
                 <SelectTrigger>
-                  <SelectValue placeholder="Selecione" />
+                  <SelectValue placeholder={t('common.select')} />
                 </SelectTrigger>
                 <SelectContent>
                   {categories.map((category) => (
@@ -231,23 +235,23 @@ export function ChargeReviewForm({
         {errors.categoryId && <Text className="text-sm text-error">{errors.categoryId.message}</Text>}
         {categories.length === 0 && (
           <Text variant="muted" className="text-sm">
-            Nenhuma categoria de despesa cadastrada. Crie uma para confirmar a conta.
+            {t('chargeReview.noExpenseCategory')}
           </Text>
         )}
         <Button variant="outline" size="sm" className="self-start" onPress={onNewCategory} disabled={isConfirming}>
-          <Text>Nova categoria</Text>
+          <Text>{t('categories.new')}</Text>
         </Button>
       </View>
 
       <Text variant="muted" className="text-xs">
-        Confirmar cria uma despesa com a data do vencimento.
+        {t('chargeReview.confirmCreatesExpense')}
       </Text>
 
       <Button onPress={onConfirm} disabled={isConfirming || !canSubmit}>
-        <Text>{isConfirming ? 'Confirmando...' : 'Confirmar e criar despesa'}</Text>
+        <Text>{isConfirming ? t('chargeReview.confirming') : t('chargeReview.confirm')}</Text>
       </Button>
       <Button variant="outline" onPress={onDismiss} disabled={isConfirming}>
-        <Text>Descartar</Text>
+        <Text>{t('chargeReview.dismiss')}</Text>
       </Button>
     </ScrollView>
   );

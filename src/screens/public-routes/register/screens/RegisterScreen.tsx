@@ -1,6 +1,7 @@
 import { useNavigation } from '@react-navigation/native';
 import { KeyboardAvoidingView, ScrollView } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { useTranslation } from 'react-i18next';
 
 import { GoogleSignInButton } from '@/components/GoogleSignInButton';
 import { Button } from '@/components/ui/button';
@@ -9,6 +10,7 @@ import { Text } from '@/components/ui/text';
 import { RegisterContainer } from '../containers/RegisterContainer';
 
 export function RegisterScreen() {
+  const { t } = useTranslation();
   const navigation = useNavigation();
 
   return (
@@ -19,7 +21,7 @@ export function RegisterScreen() {
         behavior="padding">
         <ScrollView contentContainerClassName="grow justify-center px-6 py-8" keyboardShouldPersistTaps="handled">
           <Text variant="h1" className="mb-8">
-            Criar conta
+            {t('register.title')}
           </Text>
 
           <RegisterContainer />
@@ -27,7 +29,7 @@ export function RegisterScreen() {
           <GoogleSignInButton />
 
           <Button variant="link" className="mt-4" onPress={() => navigation.navigate('login' as never)}>
-            <Text>Voltar para o login</Text>
+            <Text>{t('common.backToLogin')}</Text>
           </Button>
         </ScrollView>
       </KeyboardAvoidingView>

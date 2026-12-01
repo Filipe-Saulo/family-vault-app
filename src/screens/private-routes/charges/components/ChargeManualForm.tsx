@@ -1,5 +1,6 @@
 import { Controller, type Control, type FieldErrors } from 'react-hook-form';
 import { ScrollView, View } from 'react-native';
+import { useTranslation } from 'react-i18next';
 
 import { Button } from '@/components/ui/button';
 import { DateField } from '@/components/ui/date-field';
@@ -31,16 +32,17 @@ export function ChargeManualForm({
   canSubmit,
   apiError,
 }: ChargeManualFormProps) {
+  const { t } = useTranslation();
   return (
     <ScrollView contentContainerClassName="gap-4 pb-8" keyboardShouldPersistTaps="handled">
       <Text variant="muted" className="text-sm">
-        Informe os dados da conta para criar a despesa sem ler o PDF.
+        {t('chargeManual.intro')}
       </Text>
 
       {apiError && <Text className="text-center text-sm text-error">{apiError.message}</Text>}
 
       <View className="gap-1.5">
-        <Label nativeID="manual-issuer-label">Emissor (opcional)</Label>
+        <Label nativeID="manual-issuer-label">{t('chargeManual.issuer')}</Label>
         <Controller
           control={control}
           name="issuer"
@@ -49,7 +51,7 @@ export function ChargeManualForm({
               value={value ?? ''}
               onChangeText={onChange}
               onBlur={onBlur}
-              placeholder="Ex: Companhia de energia"
+              placeholder={t('chargeManual.issuerPlaceholder')}
               aria-labelledby="manual-issuer-label"
             />
           )}
@@ -57,7 +59,7 @@ export function ChargeManualForm({
       </View>
 
       <View className="gap-1.5">
-        <Label nativeID="manual-description-label">Descrição</Label>
+        <Label nativeID="manual-description-label">{t('categories.description')}</Label>
         <Controller
           control={control}
           name="description"
@@ -66,7 +68,7 @@ export function ChargeManualForm({
               value={value}
               onChangeText={onChange}
               onBlur={onBlur}
-              placeholder="Ex: Conta de luz"
+              placeholder={t('charges.descriptionPlaceholder')}
               aria-labelledby="manual-description-label"
             />
           )}
@@ -75,7 +77,7 @@ export function ChargeManualForm({
       </View>
 
       <View className="gap-1.5">
-        <Label nativeID="manual-amount-label">Valor</Label>
+        <Label nativeID="manual-amount-label">{t('transactions.amount')}</Label>
         <Controller
           control={control}
           name="amount"
@@ -98,7 +100,7 @@ export function ChargeManualForm({
       </View>
 
       <View className="gap-1.5">
-        <Label nativeID="manual-due-date-label">Vencimento</Label>
+        <Label nativeID="manual-due-date-label">{t('charges.dueDate')}</Label>
         <Controller
           control={control}
           name="dueDate"
@@ -110,7 +112,7 @@ export function ChargeManualForm({
       </View>
 
       <View className="gap-1.5">
-        <Label>Categoria</Label>
+        <Label>{t('transactions.category')}</Label>
         <Controller
           control={control}
           name="categoryId"
@@ -121,7 +123,7 @@ export function ChargeManualForm({
                 value={selected ? { value: String(selected.categoryId), label: selected.description } : undefined}
                 onValueChange={(option) => onChange(option ? Number(option.value) : undefined)}>
                 <SelectTrigger>
-                  <SelectValue placeholder="Selecione" />
+                  <SelectValue placeholder={t('common.select')} />
                 </SelectTrigger>
                 <SelectContent>
                   {categories.map((category) => (
@@ -140,11 +142,11 @@ export function ChargeManualForm({
       </View>
 
       <Text variant="muted" className="text-xs">
-        Isso cria uma despesa com a data do vencimento.
+        {t('chargeManual.createsExpense')}
       </Text>
 
       <Button onPress={onSubmit} disabled={isSubmitting || !canSubmit}>
-        <Text>{isSubmitting ? 'Criando...' : 'Criar despesa'}</Text>
+        <Text>{isSubmitting ? t('mcpTokens.creating') : t('chargeManual.submit')}</Text>
       </Button>
     </ScrollView>
   );
