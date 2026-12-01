@@ -11,5 +11,5 @@ export interface CurrentUser {
   fullName: string;
   phoneNumber: string | null;
   email: string | null;
-  age: number;
+  age: number | null; // null: account created by Google sign-in, age not informed yet
 }
