@@ -30,7 +30,7 @@ const CategoryRow = memo(function CategoryRow({ category, canModify, onEdit, onD
             )}
           </View>
           <Text variant="muted" className="text-xs">
-            {category.purpose.name}
+            {t(`kind.${category.purpose.code}`, { defaultValue: category.purpose.name })}
           </Text>
         </View>
         {canModify && (

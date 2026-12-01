@@ -100,7 +100,7 @@ export function TransactionForm({
                     <SelectItem
                       key={type.transactionTypeId}
                       value={String(type.transactionTypeId)}
-                      label={type.name}
+                      label={t(`kind.${type.code}`, { defaultValue: type.name })}
                     />
                   ))}
                 </SelectContent>

@@ -384,5 +384,9 @@
     "bills": "Bills",
     "categories": "Categories",
     "profile": "Profile"
+  },
+  "kind": {
+    "1": "Expense",
+    "2": "Income"
   }
 }
