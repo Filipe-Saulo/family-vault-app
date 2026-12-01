@@ -33,7 +33,7 @@ const TransactionRow = memo(function TransactionRow({
         <View className="flex-1 gap-1">
           <Text className="font-medium">{transaction.description}</Text>
           <Text variant="muted" className="text-xs">
-            {transaction.category.description} · {transaction.transactionType.name}
+            {transaction.category.description} · {t(`kind.${transaction.transactionType.code}`, { defaultValue: transaction.transactionType.name })}
           </Text>
           <Text variant="muted" className="text-xs">
             {formatDateOnlyBR(transaction.transactionDate.slice(0, 10))}

@@ -77,7 +77,7 @@ export function CategoryForm({
                     <SelectItem
                       key={purpose.categoryPurposeId}
                       value={String(purpose.categoryPurposeId)}
-                      label={purpose.name}
+                      label={t(`kind.${purpose.code}`, { defaultValue: purpose.name })}
                     />
                   ))}
                 </SelectContent>

@@ -384,5 +384,9 @@
     "bills": "Contas",
     "categories": "Categorias",
     "profile": "Perfil"
+  },
+  "kind": {
+    "1": "Despesa",
+    "2": "Receita"
   }
 }
