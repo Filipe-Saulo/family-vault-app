@@ -14,6 +14,8 @@ export interface Charge {
   dueDate: string | null;
   barcode: string | null;
   suggestedCategoryId: number | null;
+  // Set when the AI suggests a category that does not exist yet (suggestedCategoryId is null then).
+  suggestedNewCategoryName: string | null;
   possibleDuplicateTransactionId: number | null;
   extractionSource: ChargeExtractionSource;
   // Additive field from a parallel API change: treat missing as null.
@@ -36,4 +38,16 @@ export interface ChargeFailure {
 
 export interface ChargeUploadResponse {
   documentId: number;
+}
+
+export interface ChargeDuplicateMatch {
+  kind: 'Transaction' | 'Charge';
+  id: number;
+  description: string;
+  amount: number;
+  date: string;
+}
+
+export interface ChargeDuplicateCheck {
+  matches: ChargeDuplicateMatch[];
 }

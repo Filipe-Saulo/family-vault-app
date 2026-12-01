@@ -326,6 +326,11 @@
     "closeNotice": "Dismiss notice",
     "tabPending": "To review",
     "tabFailed": "Failed",
+    "newCategoryBadge": "New",
+    "duplicateDialogTitle": "Possible duplicate",
+    "duplicateDialogDescription": "A similar entry already exists: {{description}}, {{amount}}, {{date}}. What now?",
+    "approveAnyway": "Approve anyway",
+    "approveUseExisting": "Approve and use the existing one",
     "tabFailedCount": "Failed ({{count}})"
   },
   "chargeManual": {
@@ -359,6 +364,7 @@
     "dismissTitle": "Dismiss bill",
     "dismissDescription": "The bill leaves the list and no expense is created. This action cannot be undone.",
     "ignoreSender": "Ignore this sender in future Gmail scans",
+    "newCategoryOption": "(new) {{name}}",
     "confirmedNotice": "Bill confirmed. The expense was created in Transactions.",
     "dismissedNotice": "Bill dismissed."
   },

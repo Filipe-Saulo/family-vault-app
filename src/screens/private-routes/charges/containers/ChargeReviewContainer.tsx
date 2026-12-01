@@ -22,6 +22,7 @@ import { useDismissCharge } from '@/services/charge/dismiss-charge-service';
 import type { Charge } from '@/types/entities/charge';
 import { PurposeCode } from '@/types/enums/purpose-code';
 
+import { isNewCategorySuggestion } from '../components/ChargeList';
 import { ChargeReviewForm } from '../components/ChargeReviewForm';
 import { NewCategoryDialog } from '../components/NewCategoryDialog';
 
@@ -68,6 +69,8 @@ export function ChargeReviewContainer({ charge }: ChargeReviewContainerProps) {
       description: charge.description ?? charge.issuer ?? '',
       amount: charge.amount ?? undefined,
       dueDate: charge.dueDate?.slice(0, 10) ?? '',
+      // A new-category suggestion starts selected as "(nova) X".
+      newCategoryName: isNewCategorySuggestion(charge) ? (charge.suggestedNewCategoryName ?? '').trim() : undefined,
     },
   });
 
@@ -84,11 +87,23 @@ export function ChargeReviewContainer({ charge }: ChargeReviewContainerProps) {
     }
   }, [categories, charge.suggestedCategoryId, getValues, setValue]);
 
-  const [description, amount, dueDate, categoryId] = useWatch({
+  const [description, amount, dueDate, categoryId, newCategoryName] = useWatch({
     control,
-    name: ['description', 'amount', 'dueDate', 'categoryId'],
+    name: ['description', 'amount', 'dueDate', 'categoryId', 'newCategoryName'],
   });
-  const hasVisibleCategory = categories.some((category) => category.categoryId === categoryId);
+  const hasVisibleCategory =
+    categoryId != null ? categories.some((category) => category.categoryId === categoryId) : Boolean(newCategoryName);
+
+  // Picking one kind of category clears the other: the API takes exactly one.
+  const onSelectCategory = (selected: number | 'new' | undefined) => {
+    if (selected === 'new') {
+      setValue('categoryId', undefined, { shouldValidate: true });
+      setValue('newCategoryName', (charge.suggestedNewCategoryName ?? '').trim(), { shouldValidate: true });
+    } else {
+      setValue('newCategoryName', undefined);
+      setValue('categoryId', selected, { shouldValidate: true });
+    }
+  };
   const canSubmit = Boolean(description?.trim()) && Boolean(amount) && Boolean(dueDate) && hasVisibleCategory;
 
   // A 409 means the bill was already handled elsewhere: refresh the list so it stops showing it.
@@ -100,6 +115,7 @@ export function ChargeReviewContainer({ charge }: ChargeReviewContainerProps) {
       {
         onSuccess: () => {
           queryClient.invalidateQueries({ queryKey: ['charges'] });
+          queryClient.invalidateQueries({ queryKey: ['categories'] });
           queryClient.invalidateQueries({ queryKey: ['transactions'] });
           queryClient.invalidateQueries({ queryKey: ['dashboardSummary'] });
           navigation.popTo('charges', { notice: confirmedNotice() });
@@ -135,6 +151,9 @@ export function ChargeReviewContainer({ charge }: ChargeReviewContainerProps) {
         onDismiss={() => setIsDismissOpen(true)}
         onOpenDuplicate={(other) => navigation.replace('chargeReview', { charge: other })}
         onNewCategory={() => setIsNewCategoryOpen(true)}
+        newCategoryName={isNewCategorySuggestion(charge) ? (charge.suggestedNewCategoryName ?? '').trim() : null}
+        isNewCategorySelected={newCategoryName != null && categoryId == null}
+        onSelectCategory={onSelectCategory}
         isConfirming={isConfirming}
         canSubmit={canSubmit && !isDismissing}
         apiError={confirmError}
@@ -142,7 +161,7 @@ export function ChargeReviewContainer({ charge }: ChargeReviewContainerProps) {
       <NewCategoryDialog
         open={isNewCategoryOpen}
         onOpenChange={setIsNewCategoryOpen}
-        onCreated={(category) => setValue('categoryId', category.categoryId, { shouldValidate: true })}
+        onCreated={(category) => onSelectCategory(category.categoryId)}
       />
       <ConfirmDialog
         open={isDismissOpen}

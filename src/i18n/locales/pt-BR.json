@@ -326,6 +326,11 @@
     "closeNotice": "Fechar aviso",
     "tabPending": "Para revisar",
     "tabFailed": "Falharam",
+    "newCategoryBadge": "Nova",
+    "duplicateDialogTitle": "Possível duplicada",
+    "duplicateDialogDescription": "Já existe um lançamento parecido: {{description}}, {{amount}}, {{date}}. O que fazer?",
+    "approveAnyway": "Aprovar mesmo assim",
+    "approveUseExisting": "Aprovar e usar a existente",
     "tabFailedCount": "Falharam ({{count}})"
   },
   "chargeManual": {
@@ -359,6 +364,7 @@
     "dismissTitle": "Descartar conta",
     "dismissDescription": "A conta sai da lista e nenhuma despesa é criada. Essa ação não pode ser desfeita.",
     "ignoreSender": "Ignorar este remetente nas próximas verificações do Gmail",
+    "newCategoryOption": "(nova) {{name}}",
     "confirmedNotice": "Conta confirmada. A despesa foi criada em Transações.",
     "dismissedNotice": "Conta descartada."
   },

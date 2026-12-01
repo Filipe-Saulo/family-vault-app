@@ -1,8 +1,11 @@
 import { z } from 'zod';
 
-import { confirmChargeRequestSchema } from './confirm-charge-request-schema';
+import { msg } from '@/i18n/zod';
 
-export const manualChargeRequestSchema = confirmChargeRequestSchema.extend({
+import { confirmChargeBaseSchema } from './confirm-charge-request-schema';
+
+export const manualChargeRequestSchema = confirmChargeBaseSchema.extend({
+  categoryId: z.number(msg('validation.categoryRequired')),
   issuer: z.string().optional(),
 });
 

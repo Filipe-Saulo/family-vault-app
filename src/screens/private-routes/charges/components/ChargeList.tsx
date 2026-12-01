@@ -14,30 +14,29 @@ import type { Charge } from '@/types/entities/charge';
 
 export const duplicateWarning = () => translate('charges.duplicateTransactionWarning');
 
-/** What "Aprovar" sends: the bill as read, with the suggested category. Null when something needs a person. */
+/** True when the suggestion is a category that does not exist yet (the API creates it on confirm). */
+export const isNewCategorySuggestion = (charge: Charge) =>
+  charge.suggestedCategoryId == null && !!charge.suggestedNewCategoryName?.trim();
+
+/**
+ * What "Aprovar" sends: the bill as read, with the suggested category (existing id or new name). Null when
+ * something needs a person. A recorded duplicate warning does not block: the duplicate check runs on the tap.
+ */
 export function getQuickApproval(charge: Charge, expenseCategoryNames: Map<number, string>) {
   const description = (charge.description ?? charge.issuer ?? '').trim();
+  if (!description || charge.amount == null || charge.amount <= 0 || !charge.dueDate) return null;
+  const base = { description, amount: charge.amount, dueDate: charge.dueDate.slice(0, 10) };
   const categoryId = charge.suggestedCategoryId;
-  if (
-    !description ||
-    charge.amount == null ||
-    charge.amount <= 0 ||
-    !charge.dueDate ||
-    categoryId == null ||
-    !expenseCategoryNames.has(categoryId) ||
-    // A possible duplicate is a judgment call: only "Revisar" shows the warning in full.
-    charge.possibleDuplicateTransactionId != null ||
-    charge.possibleDuplicateChargeId != null
-  ) {
-    return null;
-  }
-  return { description, amount: charge.amount, dueDate: charge.dueDate.slice(0, 10), categoryId };
+  if (categoryId != null) return expenseCategoryNames.has(categoryId) ? { ...base, categoryId } : null;
+  const newCategoryName = charge.suggestedNewCategoryName?.trim();
+  return newCategoryName ? { ...base, newCategoryName } : null;
 }
 
 interface ChargeRowProps {
   charge: Charge;
   onReview: (charge: Charge) => void;
   suggestedCategoryName: string | null;
+  isNewCategory: boolean;
   canApprove: boolean;
   onApprove: (charge: Charge) => void;
   isApproving: boolean;
@@ -48,6 +47,7 @@ const ChargeRow = memo(function ChargeRow({
   charge,
   onReview,
   suggestedCategoryName,
+  isNewCategory,
   canApprove,
   onApprove,
   isApproving,
@@ -87,9 +87,16 @@ const ChargeRow = memo(function ChargeRow({
           </Text>
         )}
         {suggestedCategoryName && (
-          <Text variant="muted" className="text-xs">
-            {t('charges.suggestedCategory', { name: suggestedCategoryName })}
-          </Text>
+          <View className="flex-row flex-wrap items-center gap-2">
+            <Text variant="muted" className="text-xs">
+              {t('charges.suggestedCategory', { name: suggestedCategoryName })}
+            </Text>
+            {isNewCategory && (
+              <View className="rounded bg-primary px-1.5 py-0.5">
+                <Text className="text-xs text-primary-foreground">{t('charges.newCategoryBadge')}</Text>
+              </View>
+            )}
+          </View>
         )}
         {approveErrorMessage && <Text className="text-xs text-error">{approveErrorMessage}</Text>}
         <View className="flex-row gap-2">
@@ -169,8 +176,13 @@ export function ChargeList({
         charge={item}
         onReview={onReview}
         suggestedCategoryName={
-          item.suggestedCategoryId != null ? (expenseCategoryNames.get(item.suggestedCategoryId) ?? null) : null
+          item.suggestedCategoryId != null
+            ? (expenseCategoryNames.get(item.suggestedCategoryId) ?? null)
+            : isNewCategorySuggestion(item)
+              ? (item.suggestedNewCategoryName ?? '').trim()
+              : null
         }
+        isNewCategory={isNewCategorySuggestion(item)}
         canApprove={getQuickApproval(item, expenseCategoryNames) !== null}
         onApprove={onApprove}
         isApproving={approvingChargeIds.has(item.chargeId)}

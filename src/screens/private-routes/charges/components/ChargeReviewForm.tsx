@@ -52,6 +52,8 @@ function DuplicateChargeNotice({ chargeId, onOpen }: DuplicateChargeNoticeProps)
   );
 }
 
+const NEW_CATEGORY_VALUE = '__new__';
+
 const COPIED_FEEDBACK_MS = 2000;
 
 // The line is shown grouped as printed on the slip, and copied as digits only, which is what banking apps accept.
@@ -101,6 +103,10 @@ interface ChargeReviewFormProps {
   onDismiss: () => void;
   onOpenDuplicate: (charge: Charge) => void;
   onNewCategory: () => void;
+  /** Suggested category that does not exist yet; offered as an extra "(nova) X" option. */
+  newCategoryName: string | null;
+  isNewCategorySelected: boolean;
+  onSelectCategory: (selected: number | 'new' | undefined) => void;
   isConfirming: boolean;
   canSubmit: boolean;
   apiError?: Error | null;
@@ -115,6 +121,9 @@ export function ChargeReviewForm({
   onDismiss,
   onOpenDuplicate,
   onNewCategory,
+  newCategoryName,
+  isNewCategorySelected,
+  onSelectCategory,
   isConfirming,
   canSubmit,
   apiError,
@@ -212,14 +221,26 @@ export function ChargeReviewForm({
           name="categoryId"
           render={({ field: { value, onChange } }) => {
             const selected = categories.find((c) => c.categoryId === value);
+            const newLabel = newCategoryName ? t('chargeReview.newCategoryOption', { name: newCategoryName }) : null;
             return (
               <Select
-                value={selected ? { value: String(selected.categoryId), label: selected.description } : undefined}
-                onValueChange={(option) => onChange(option ? Number(option.value) : undefined)}>
+                value={
+                  selected
+                    ? { value: String(selected.categoryId), label: selected.description }
+                    : isNewCategorySelected && newLabel
+                      ? { value: NEW_CATEGORY_VALUE, label: newLabel }
+                      : undefined
+                }
+                onValueChange={(option) =>
+                  onSelectCategory(
+                    !option ? undefined : option.value === NEW_CATEGORY_VALUE ? 'new' : Number(option.value)
+                  )
+                }>
                 <SelectTrigger>
                   <SelectValue placeholder={t('common.select')} />
                 </SelectTrigger>
                 <SelectContent>
+                  {newLabel && <SelectItem value={NEW_CATEGORY_VALUE} label={newLabel} />}
                   {categories.map((category) => (
                     <SelectItem
                       key={category.categoryId}
@@ -233,7 +254,7 @@ export function ChargeReviewForm({
           }}
         />
         {errors.categoryId && <Text className="text-sm text-error">{errors.categoryId.message}</Text>}
-        {categories.length === 0 && (
+        {categories.length === 0 && !newCategoryName && (
           <Text variant="muted" className="text-sm">
             {t('chargeReview.noExpenseCategory')}
           </Text>
