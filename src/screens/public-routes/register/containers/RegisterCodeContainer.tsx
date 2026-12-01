@@ -55,7 +55,7 @@ export function RegisterCodeContainer() {
     resend(form, {
       onSuccess: () => {
         restart();
-        setResendMessage('Se os dados estiverem corretos, você receberá um código.');
+        setResendMessage('Novo código solicitado.');
       },
     });
   };
