@@ -2,11 +2,13 @@
 
 A personal finance and transaction-tracking mobile app, built with **React Native (Expo SDK 57)** and **TypeScript**. Family Vault is the mobile client for [`Family-Vault-Api`](https://github.com/Filipe-Saulo/Family-Vault-Api), a .NET 8 backend, alongside the [`Family-Vault-Web`](https://github.com/Filipe-Saulo/Family-Vault-Web) admin panel (React) — together they form a full-stack portfolio project covering authentication, role-based access, CRUD flows, and data visualization.
 
+**Live:** [familyvault.filipesaulo.com.br](https://familyvault.filipesaulo.com.br) (web panel) — public read-only demo account: `demo@familyvault.filipesaulo.com.br` / `Demo@Vault2026` (also shown on the login screen). Runs on a free tier that sleeps when idle, so the first request may take a few seconds.
+
 ```mermaid
 flowchart LR
     App["App (Expo)"] -->|"/app/*"| API["API (.NET 8)"]
     Web["Web (React)"] -->|"/web/*"| API
-    API --> DB[("MySQL")]
+    API --> DB[("SQL Server")]
 ```
 
 ## Highlights
@@ -16,7 +18,7 @@ flowchart LR
 - **Infinite scroll** on paginated lists
 - Explicit **error states** on screens, not just empty lists
 - **Accessibility** labels and roles on the reusable components
-- **16 Jest tests** (`jest-expo`, with MMKV and SecureStore mocked)
+- **77 Jest tests** (`jest-expo`, with MMKV and SecureStore mocked)
 
 > 📱 Built as a portfolio project to demonstrate production-oriented mobile architecture: typed forms, token-refresh auth, query caching, and reusable native UI components built from scratch (no third-party UI kit beyond primitives).
 
