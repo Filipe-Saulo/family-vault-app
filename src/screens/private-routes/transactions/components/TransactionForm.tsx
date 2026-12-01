@@ -1,5 +1,6 @@
 import { Controller, type Control, type FieldErrors } from 'react-hook-form';
 import { View } from 'react-native';
+import { useTranslation } from 'react-i18next';
 
 import { Button } from '@/components/ui/button';
 import { DateField } from '@/components/ui/date-field';
@@ -43,12 +44,13 @@ export function TransactionForm({
   mode,
   apiError,
 }: TransactionFormProps) {
+  const { t } = useTranslation();
   return (
     <View className="gap-4">
       {apiError && <Text className="text-center text-sm text-error">{apiError.message}</Text>}
 
       <View className="gap-1.5">
-        <Label>Categoria</Label>
+        <Label>{t('transactions.category')}</Label>
         <Controller
           control={control}
           name="categoryId"
@@ -59,7 +61,7 @@ export function TransactionForm({
                 value={selected ? { value: String(selected.categoryId), label: selected.description } : undefined}
                 onValueChange={(option) => onChange(option ? Number(option.value) : undefined)}>
                 <SelectTrigger>
-                  <SelectValue placeholder="Selecione" />
+                  <SelectValue placeholder={t('common.select')} />
                 </SelectTrigger>
                 <SelectContent>
                   {categories.map((category) => (
@@ -78,7 +80,7 @@ export function TransactionForm({
       </View>
 
       <View className="gap-1.5">
-        <Label>Tipo</Label>
+        <Label>{t('transactions.type')}</Label>
         <Controller
           control={control}
           name="transactionTypeId"
@@ -90,7 +92,7 @@ export function TransactionForm({
                 onValueChange={(option) => onChange(option ? Number(option.value) : undefined)}>
                 <SelectTrigger>
                   <SelectValue
-                    placeholder={hasCategorySelected ? 'Selecione o tipo' : 'Selecione a categoria primeiro'}
+                    placeholder={hasCategorySelected ? t('transactions.selectType') : t('transactions.selectCategoryFirst')}
                   />
                 </SelectTrigger>
                 <SelectContent>
@@ -112,7 +114,7 @@ export function TransactionForm({
       </View>
 
       <View className="gap-1.5">
-        <Label nativeID="transaction-amount-label">Valor</Label>
+        <Label nativeID="transaction-amount-label">{t('transactions.amount')}</Label>
         <Controller
           control={control}
           name="amount"
@@ -127,7 +129,7 @@ export function TransactionForm({
               onBlur={onBlur}
               keyboardType="number-pad"
               aria-labelledby="transaction-amount-label"
-              placeholder="R$ 0,00"
+              placeholder={t('common.amountPlaceholder')}
             />
           )}
         />
@@ -135,7 +137,7 @@ export function TransactionForm({
       </View>
 
       <View className="gap-1.5">
-        <Label nativeID="transaction-date-label">Data</Label>
+        <Label nativeID="transaction-date-label">{t('transactions.date')}</Label>
         <Controller
           control={control}
           name="transactionDate"
@@ -149,7 +151,7 @@ export function TransactionForm({
       </View>
 
       <View className="gap-1.5">
-        <Label nativeID="transaction-description-label">Detalhes</Label>
+        <Label nativeID="transaction-description-label">{t('transactions.details')}</Label>
         <Controller
           control={control}
           name="description"
@@ -158,7 +160,7 @@ export function TransactionForm({
               value={value}
               onChangeText={onChange}
               onBlur={onBlur}
-              placeholder="Ex: Compras do mês"
+              placeholder={t('transactions.detailsPlaceholder')}
               aria-labelledby="transaction-description-label"
             />
           )}
@@ -168,7 +170,7 @@ export function TransactionForm({
 
       <Button onPress={onSubmit} disabled={isSubmitting || !canSubmit}>
         <Text>
-          {isSubmitting ? 'Salvando...' : mode === 'create' ? 'Criar transação' : 'Salvar alterações'}
+          {isSubmitting ? t('common.saving') : mode === 'create' ? t('transactions.create') : t('common.saveChanges')}
         </Text>
       </Button>
     </View>

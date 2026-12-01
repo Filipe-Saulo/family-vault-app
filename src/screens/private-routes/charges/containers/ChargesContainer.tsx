@@ -3,6 +3,7 @@ import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useQueryClient } from '@tanstack/react-query';
 import { useCallback, useMemo, useRef, useState } from 'react';
 import { View } from 'react-native';
+import { useTranslation } from 'react-i18next';
 
 import { Button } from '@/components/ui/button';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
@@ -19,7 +20,7 @@ import { ChargeFailureList } from '../components/ChargeFailureList';
 import { ChargeList, getQuickApproval } from '../components/ChargeList';
 import { ChargeUploadPanel } from '../components/ChargeUploadPanel';
 import { GmailPanel } from '../components/GmailPanel';
-import { CONFIRMED_NOTICE } from './ChargeReviewContainer';
+import { confirmedNotice } from './ChargeReviewContainer';
 import { useChargeUpload } from './use-charge-upload';
 import { useGmail } from './use-gmail';
 
@@ -48,6 +49,7 @@ function withoutKey<V>(map: ReadonlyMap<number, V>, key: number): ReadonlyMap<nu
 }
 
 export function ChargesContainer() {
+  const { t } = useTranslation();
   const navigation = useNavigation<NativeStackNavigationProp<ChargesStackRoutes>>();
   const route = useRoute<RouteProp<ChargesStackRoutes, 'charges'>>();
   const notice = route.params?.notice;
@@ -123,7 +125,7 @@ export function ChargesContainer() {
       if (confirmed) {
         queryClient.invalidateQueries({ queryKey: ['transactions'] });
         queryClient.invalidateQueries({ queryKey: ['dashboardSummary'] });
-        navigation.setParams({ notice: CONFIRMED_NOTICE });
+        navigation.setParams({ notice: confirmedNotice() });
       }
     },
     [confirmCharge, expenseCategoryNames, navigation, queryClient]
@@ -226,9 +228,9 @@ export function ChargesContainer() {
             variant="ghost"
             size="sm"
             accessibilityRole="button"
-            accessibilityLabel="Fechar aviso"
+            accessibilityLabel={t('charges.closeNotice')}
             onPress={() => navigation.setParams({ notice: undefined })}>
-            <Text>Ok</Text>
+            <Text>{t('common.ok')}</Text>
           </Button>
         </View>
       )}
@@ -239,14 +241,14 @@ export function ChargesContainer() {
           size="sm"
           variant={view === 'pending' ? 'default' : 'outline'}
           onPress={() => setView('pending')}>
-          <Text>Para revisar</Text>
+          <Text>{t('charges.tabPending')}</Text>
         </Button>
         <Button
           className="flex-1"
           size="sm"
           variant={view === 'failures' ? 'default' : 'outline'}
           onPress={() => setView('failures')}>
-          <Text>{failuresCount > 0 ? `Falharam (${failuresCount})` : 'Falharam'}</Text>
+          <Text>{failuresCount > 0 ? t('charges.tabFailedCount', { count: failuresCount }) : t('charges.tabFailed')}</Text>
         </Button>
       </View>
     </View>
@@ -257,10 +259,10 @@ export function ChargesContainer() {
       <ConfirmDialog
         open={gmail.isDisconnectOpen}
         onOpenChange={gmail.setIsDisconnectOpen}
-        title="Desconectar o Gmail"
-        description="O app deixa de ler seus e-mails e o acesso é revogado no Google. As contas para revisar continuam; os e-mails ainda não lidos são descartados."
-        confirmLabel="Desconectar"
-        confirmingLabel="Desconectando..."
+        title={t('gmail.disconnectTitle')}
+        description={t('gmail.disconnectDescription')}
+        confirmLabel={t('gmail.disconnect')}
+        confirmingLabel={t('gmail.disconnecting')}
         isConfirming={gmail.isDisconnecting}
         errorMessage={gmail.disconnectErrorMessage}
         onOpen={gmail.resetDisconnect}

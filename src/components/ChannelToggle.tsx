@@ -1,5 +1,6 @@
 import { Mail, MessageSquare } from 'lucide-react-native';
 import { View } from 'react-native';
+import { useTranslation } from 'react-i18next';
 
 import { Button } from '@/components/ui/button';
 import { Icon } from '@/components/ui/icon';
@@ -12,6 +13,7 @@ interface ChannelToggleProps {
 }
 
 export function ChannelToggle({ method, onChange }: ChannelToggleProps) {
+  const { t } = useTranslation();
   return (
     <View className="flex-row gap-2">
       <Button className="flex-1" variant={method === 'sms' ? 'default' : 'outline'} onPress={() => onChange('sms')}>
@@ -20,7 +22,7 @@ export function ChannelToggle({ method, onChange }: ChannelToggleProps) {
       </Button>
       <Button className="flex-1" variant={method === 'email' ? 'default' : 'outline'} onPress={() => onChange('email')}>
         <Icon as={Mail} />
-        <Text>E-mail</Text>
+        <Text>{t('common.email')}</Text>
       </Button>
     </View>
   );

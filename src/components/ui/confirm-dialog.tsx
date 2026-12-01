@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { useTranslation } from 'react-i18next';
 
 import { Button } from '@/components/ui/button';
 import {
@@ -40,15 +41,16 @@ export function ConfirmDialog({
   onOpenChange,
   title,
   description,
-  confirmLabel = 'Excluir',
+  confirmLabel,
   onConfirm,
   isConfirming,
   errorMessage,
   onOpen,
-  confirmingLabel = 'Excluindo...',
+  confirmingLabel,
   children,
   cancelLabel,
 }: ConfirmDialogProps) {
+  const { t } = useTranslation();
   return (
     <Dialog
       open={open}
@@ -74,7 +76,7 @@ export function ConfirmDialog({
             </DialogClose>
           )}
           <Button variant="destructive" onPress={onConfirm} disabled={isConfirming}>
-            <Text>{isConfirming ? confirmingLabel : confirmLabel}</Text>
+            <Text>{isConfirming ? (confirmingLabel ?? t('common.deleting')) : (confirmLabel ?? t('common.delete'))}</Text>
           </Button>
         </DialogFooter>
       </DialogContent>

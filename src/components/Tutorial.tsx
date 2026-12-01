@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { BackHandler, FlatList, Image, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { useTranslation } from 'react-i18next';
 
 import { Button } from '@/components/ui/button';
 import { Text } from '@/components/ui/text';
@@ -11,40 +12,23 @@ import { useTutorialStore } from '@/store/tutorialStore';
 
 const logo = require('../../assets/logo.png');
 
-interface TutorialStep {
-  title: string;
-  description: string;
-}
-
-const STEPS: TutorialStep[] = [
-  {
-    title: 'Bem-vindo ao Family Vault',
-    description: 'O Family Vault junta suas receitas e despesas num lugar só.',
-  },
-  {
-    title: 'Contas a pagar',
-    description:
-      'Conecte o Gmail ou envie a foto ou o PDF do boleto. A IA lê o valor, o vencimento e a linha digitável.',
-  },
-  {
-    title: 'Revisar ou aprovar',
-    description: 'Confira o que a IA leu. Com a categoria sugerida, "Aprovar" cria a despesa num toque.',
-  },
-  {
-    title: 'Seu dinheiro sob controle',
-    description: 'Organize tudo em categorias e descubra no Início para onde vai cada centavo.',
-  },
-];
+const STEP_KEYS = ['welcome', 'bills', 'review', 'control'] as const;
 
 interface TutorialPagerProps {
   onFinish: () => void;
 }
 
 function TutorialPager({ onFinish }: TutorialPagerProps) {
+  const { t } = useTranslation();
   const { width } = useWindowDimensions();
-  const listRef = useRef<FlatList<TutorialStep>>(null);
+  const listRef = useRef<FlatList<{ key: string; title: string; description: string }>>(null);
   const [index, setIndex] = useState(0);
-  const isLast = index === STEPS.length - 1;
+  const isLast = index === STEP_KEYS.length - 1;
+  const steps = STEP_KEYS.map((key) => ({
+    key,
+    title: t(`tutorial.${key}.title`),
+    description: t(`tutorial.${key}.description`),
+  }));
 
   const handleNext = () => {
     if (isLast) {
@@ -60,7 +44,7 @@ function TutorialPager({ onFinish }: TutorialPagerProps) {
       <View className="h-12 flex-row justify-end px-4">
         {!isLast && (
           <Button variant="ghost" onPress={onFinish}>
-            <Text>Pular</Text>
+            <Text>{t('tutorial.skip')}</Text>
           </Button>
         )}
       </View>
@@ -68,8 +52,8 @@ function TutorialPager({ onFinish }: TutorialPagerProps) {
       <FlatList
         ref={listRef}
         className="flex-1"
-        data={STEPS}
-        keyExtractor={(step) => step.title}
+        data={steps}
+        keyExtractor={(step) => step.key}
         horizontal
         pagingEnabled
         showsHorizontalScrollIndicator={false}
@@ -89,10 +73,10 @@ function TutorialPager({ onFinish }: TutorialPagerProps) {
       <View
         className="flex-row justify-center gap-2 py-6"
         accessible
-        accessibilityLabel={`Passo ${index + 1} de ${STEPS.length}`}>
-        {STEPS.map((step, stepIndex) => (
+        accessibilityLabel={t('tutorial.step', { current: index + 1, total: STEP_KEYS.length })}>
+        {steps.map((step, stepIndex) => (
           <View
-            key={step.title}
+            key={step.key}
             className={cn('h-2 rounded-full', stepIndex === index ? 'w-6 bg-primary' : 'w-2 bg-muted-foreground/30')}
           />
         ))}
@@ -100,7 +84,7 @@ function TutorialPager({ onFinish }: TutorialPagerProps) {
 
       <View className="px-6 pb-6">
         <Button size="lg" onPress={handleNext}>
-          <Text>{isLast ? 'Começar' : 'Próximo'}</Text>
+          <Text>{isLast ? t('tutorial.start') : t('tutorial.next')}</Text>
         </Button>
       </View>
     </SafeAreaView>

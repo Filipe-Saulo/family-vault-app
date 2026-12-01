@@ -1,5 +1,6 @@
 import { Controller, type Control, type FieldErrors } from 'react-hook-form';
 import { View } from 'react-native';
+import { useTranslation } from 'react-i18next';
 
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -31,13 +32,14 @@ export function ResetPasswordForm({
   resendMessage,
   apiError,
 }: ResetPasswordFormProps) {
+  const { t } = useTranslation();
   return (
     <View className="gap-4">
       {apiError && <Text className="text-center text-sm text-error">{apiError.message}</Text>}
       {resendMessage && <Text variant="muted" className="text-center text-sm">{resendMessage}</Text>}
 
       <View className="gap-1.5">
-        <Label>Código</Label>
+        <Label>{t('common.code')}</Label>
         <Controller
           control={control}
           name="code"
@@ -56,7 +58,7 @@ export function ResetPasswordForm({
       </View>
 
       <View className="gap-1.5">
-        <Label>Nova senha</Label>
+        <Label>{t('resetPassword.newPassword')}</Label>
         <Controller
           control={control}
           name="password"
@@ -68,7 +70,7 @@ export function ResetPasswordForm({
       </View>
 
       <View className="gap-1.5">
-        <Label>Confirmar nova senha</Label>
+        <Label>{t('resetPassword.confirmNewPassword')}</Label>
         <Controller
           control={control}
           name="passwordConfirm"
@@ -82,11 +84,11 @@ export function ResetPasswordForm({
       </View>
 
       <Button onPress={onSubmit} disabled={isSubmitting}>
-        <Text>{isSubmitting ? 'Redefinindo...' : 'Redefinir senha'}</Text>
+        <Text>{isSubmitting ? t('resetPassword.submitting') : t('resetPassword.submit')}</Text>
       </Button>
 
       <Button variant="outline" onPress={onResend} disabled={isResending || resendRemaining > 0}>
-        <Text>{isResending ? 'Reenviando...' : formatResendLabel(resendRemaining)}</Text>
+        <Text>{isResending ? t('resend.sending') : formatResendLabel(resendRemaining)}</Text>
       </Button>
     </View>
   );

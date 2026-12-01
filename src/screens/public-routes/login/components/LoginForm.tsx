@@ -1,6 +1,7 @@
 import { Mail, Phone } from 'lucide-react-native';
 import { Controller, useWatch, type Control, type FieldErrors } from 'react-hook-form';
 import { View } from 'react-native';
+import { useTranslation } from 'react-i18next';
 
 import { Button } from '@/components/ui/button';
 import { Icon } from '@/components/ui/icon';
@@ -28,6 +29,7 @@ export function LoginForm({
   onMethodChange,
   apiError,
 }: LoginFormProps) {
+  const { t } = useTranslation();
   const method = useWatch({ control, name: 'method' });
 
   return (
@@ -40,26 +42,26 @@ export function LoginForm({
           variant={method === 'phone' ? 'default' : 'outline'}
           onPress={() => onMethodChange('phone')}>
           <Icon as={Phone} />
-          <Text>Telefone</Text>
+          <Text>{t('common.phone')}</Text>
         </Button>
         <Button
           className={cn('flex-1')}
           variant={method === 'email' ? 'default' : 'outline'}
           onPress={() => onMethodChange('email')}>
           <Icon as={Mail} />
-          <Text>E-mail</Text>
+          <Text>{t('common.email')}</Text>
         </Button>
       </View>
 
       {method === 'email' ? (
         <View className="gap-1.5">
-          <Label>E-mail</Label>
+          <Label>{t('common.email')}</Label>
           <Controller
             control={control}
             name="email"
             render={({ field: { value, onChange, onBlur } }) => (
               <Input
-                placeholder="voce@email.com"
+                placeholder={t('common.emailPlaceholder')}
                 autoCapitalize="none"
                 keyboardType="email-address"
                 value={value}
@@ -72,12 +74,12 @@ export function LoginForm({
         </View>
       ) : (
         <View className="gap-1.5">
-          <Label>Telefone</Label>
+          <Label>{t('common.phone')}</Label>
           <Controller
             control={control}
             name="phone"
             render={({ field: { value, onChange, onBlur } }) => (
-              <PhoneField value={value} onChange={onChange} onBlur={onBlur} placeholder="(11) 98765-4321" />
+              <PhoneField value={value} onChange={onChange} onBlur={onBlur} placeholder={t('common.phonePlaceholder')} />
             )}
           />
           {errors.phone && <Text className="text-sm text-error">{errors.phone.message}</Text>}
@@ -85,7 +87,7 @@ export function LoginForm({
       )}
 
       <View className="gap-1.5">
-        <Label>Senha</Label>
+        <Label>{t('common.password')}</Label>
         <Controller
           control={control}
           name="password"
@@ -97,7 +99,7 @@ export function LoginForm({
       </View>
 
       <Button onPress={onSubmit} disabled={isSubmitting}>
-        <Text>{isSubmitting ? 'Entrando...' : 'Entrar'}</Text>
+        <Text>{isSubmitting ? t('login.signingIn') : t('login.submit')}</Text>
       </Button>
     </View>
   );

@@ -1,10 +1,10 @@
+import { getLocale } from '@/i18n';
+
 export interface MonthRange {
   startDate: string;
   endDate: string;
   label: string;
 }
-
-const MONTH_LABEL_FORMATTER = new Intl.DateTimeFormat('pt-BR', { month: 'long', year: 'numeric' });
 
 function capitalize(text: string): string {
   return text.charAt(0).toUpperCase() + text.slice(1);
@@ -29,11 +29,12 @@ export function getMonthRange(offset: number): MonthRange {
   return {
     startDate: toDateOnly(start),
     endDate: toDateOnly(end),
-    label: capitalize(MONTH_LABEL_FORMATTER.format(target)),
+    label: capitalize(new Intl.DateTimeFormat(getLocale(), { month: 'long', year: 'numeric' }).format(target)),
   };
 }
 
+// dd/mm/yyyy in Portuguese, mm/dd/yyyy in English.
 export function formatDateOnlyBR(dateOnly: string): string {
   const [year, month, day] = dateOnly.slice(0, 10).split('-');
-  return `${day}/${month}/${year}`;
+  return getLocale() === 'en-US' ? `${month}/${day}/${year}` : `${day}/${month}/${year}`;
 }

@@ -1,5 +1,6 @@
 import { Controller, type Control, type FieldErrors } from 'react-hook-form';
 import { View } from 'react-native';
+import { useTranslation } from 'react-i18next';
 
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -34,12 +35,13 @@ export function CategoryForm({
   mode,
   apiError,
 }: CategoryFormProps) {
+  const { t } = useTranslation();
   return (
     <View className="gap-4">
       {apiError && <Text className="text-center text-sm text-error">{apiError.message}</Text>}
 
       <View className="gap-1.5">
-        <Label nativeID="category-description-label">Descrição</Label>
+        <Label nativeID="category-description-label">{t('categories.description')}</Label>
         <Controller
           control={control}
           name="description"
@@ -48,7 +50,7 @@ export function CategoryForm({
               value={value}
               onChangeText={onChange}
               onBlur={onBlur}
-              placeholder="Ex: Supermercado"
+              placeholder={t('categories.descriptionPlaceholder')}
               aria-labelledby="category-description-label"
             />
           )}
@@ -57,7 +59,7 @@ export function CategoryForm({
       </View>
 
       <View className="gap-1.5">
-        <Label>Finalidade</Label>
+        <Label>{t('categories.purpose')}</Label>
         <Controller
           control={control}
           name="categoryPurposeId"
@@ -68,7 +70,7 @@ export function CategoryForm({
                 value={selected ? { value: String(selected.categoryPurposeId), label: selected.name } : undefined}
                 onValueChange={(option) => onChange(option ? Number(option.value) : undefined)}>
                 <SelectTrigger>
-                  <SelectValue placeholder="Selecione" />
+                  <SelectValue placeholder={t('common.select')} />
                 </SelectTrigger>
                 <SelectContent>
                   {categoryPurposes.map((purpose) => (
@@ -90,7 +92,7 @@ export function CategoryForm({
 
       <Button onPress={onSubmit} disabled={isSubmitting}>
         <Text>
-          {isSubmitting ? 'Salvando...' : mode === 'create' ? 'Criar categoria' : 'Salvar alterações'}
+          {isSubmitting ? t('common.saving') : mode === 'create' ? t('categories.create') : t('common.saveChanges')}
         </Text>
       </Button>
     </View>

@@ -1,5 +1,6 @@
 import './global.css';
 import 'react-native-gesture-handler';
+import '@/i18n';
 
 import { PortalHost } from '@rn-primitives/portal';
 import { QueryClientProvider } from '@tanstack/react-query';

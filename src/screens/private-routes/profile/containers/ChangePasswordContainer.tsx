@@ -1,5 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
+import { useTranslation } from 'react-i18next';
 
 import { logout } from '@/lib/session';
 import {
@@ -12,6 +13,7 @@ import { useNoticeStore } from '@/store/noticeStore';
 import { ChangePasswordForm } from '../components/ChangePasswordForm';
 
 export function ChangePasswordContainer() {
+  const { t } = useTranslation();
   const { mutate, isPending, error } = useChangePassword();
   const showNotice = useNoticeStore((state) => state.showNotice);
 
@@ -29,7 +31,7 @@ export function ChangePasswordContainer() {
       onSuccess: () => {
         // The API revoked every session: leave the private area and go back to login.
         logout();
-        showNotice({ title: 'Senha alterada', message: 'Senha alterada. Entre novamente.' });
+        showNotice({ title: t('profile.passwordChangedTitle'), message: t('profile.passwordChangedMessage') });
       },
     });
   });

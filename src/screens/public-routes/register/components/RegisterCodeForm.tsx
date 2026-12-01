@@ -1,5 +1,6 @@
 import { Controller, type Control, type FieldErrors } from 'react-hook-form';
 import { View } from 'react-native';
+import { useTranslation } from 'react-i18next';
 
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -31,15 +32,16 @@ export function RegisterCodeForm({
   resendMessage,
   apiError,
 }: RegisterCodeFormProps) {
+  const { t } = useTranslation();
   return (
     <View className="gap-4">
-      <Text variant="muted">Se os dados estiverem corretos, você receberá um código. Digite-o abaixo.</Text>
+      <Text variant="muted">{t('registerCode.intro')}</Text>
 
       {apiError && <Text className="text-center text-sm text-error">{apiError.message}</Text>}
       {resendMessage && <Text variant="muted" className="text-center text-sm">{resendMessage}</Text>}
 
       <View className="gap-1.5">
-        <Label>Código</Label>
+        <Label>{t('common.code')}</Label>
         <Controller
           control={control}
           name="code"
@@ -58,11 +60,11 @@ export function RegisterCodeForm({
       </View>
 
       <Button onPress={onSubmit} disabled={isSubmitting}>
-        <Text>{isSubmitting ? 'Criando conta...' : 'Criar conta'}</Text>
+        <Text>{isSubmitting ? t('registerCode.submitting') : t('register.title')}</Text>
       </Button>
 
       <Button variant="outline" onPress={onResend} disabled={isResending || resendRemaining > 0}>
-        <Text>{isResending ? 'Reenviando...' : formatResendLabel(resendRemaining)}</Text>
+        <Text>{isResending ? t('resend.sending') : formatResendLabel(resendRemaining)}</Text>
       </Button>
     </View>
   );

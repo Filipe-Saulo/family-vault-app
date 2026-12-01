@@ -1,4 +1,5 @@
 import { View } from 'react-native';
+import { useTranslation } from 'react-i18next';
 
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Text } from '@/components/ui/text';
@@ -11,17 +12,18 @@ interface DashboardCategoryBreakdownProps {
 }
 
 export function DashboardCategoryBreakdown({ byCategory }: DashboardCategoryBreakdownProps) {
+  const { t } = useTranslation();
   const maxTotal = Math.max(1, ...byCategory.map((item) => item.total));
 
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Por categoria</CardTitle>
+        <CardTitle>{t('home.byCategory')}</CardTitle>
       </CardHeader>
       <CardContent className="gap-3">
         {byCategory.length === 0 && (
           <Text variant="muted" className="text-center">
-            Nenhuma transação neste período.
+            {t('home.noTransactions')}
           </Text>
         )}
         {byCategory.map((item) => {

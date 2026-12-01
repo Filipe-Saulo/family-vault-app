@@ -1,3 +1,4 @@
+import { t } from '@/i18n';
 import type { ChargeFailure } from '@/types/entities/charge';
 
 // receivedAt is a UTC timestamp; without an offset the API sends it bare, so mark it as UTC before converting.
@@ -28,7 +29,7 @@ export function canRememberForSender(failure: Pick<ChargeFailure, 'source' | 'se
 
 export function formatAttemptsRemaining(attempts: number | null | undefined): string | null {
   if (attempts == null) return null;
-  return `Restam ${attempts} ${attempts === 1 ? 'tentativa' : 'tentativas'}`;
+  return t(attempts === 1 ? 'chargeFailure.attemptsOne' : 'chargeFailure.attemptsMany', { count: attempts });
 }
 
 export interface PasswordRequestBody {
@@ -69,6 +70,6 @@ export function buildManualBody(values: {
   };
 }
 
-export const EMAIL_BODY_LABEL = 'Lida do corpo do e-mail';
-export const EMAIL_BODY_WARNING = 'Esta conta foi lida do corpo do e-mail. Confira o valor e o vencimento.';
-export const DUPLICATE_CHARGE_WARNING = 'Possível duplicata de outra conta em revisão';
+export const emailBodyLabel = () => t('chargeFailure.emailBodyLabel');
+export const emailBodyWarning = () => t('chargeFailure.emailBodyWarning');
+export const duplicateChargeWarning = () => t('chargeFailure.duplicateWarning');

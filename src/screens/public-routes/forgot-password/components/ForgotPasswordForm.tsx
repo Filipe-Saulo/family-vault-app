@@ -1,5 +1,6 @@
 import { Controller, useWatch, type Control, type FieldErrors } from 'react-hook-form';
 import { View } from 'react-native';
+import { useTranslation } from 'react-i18next';
 
 import { ChannelToggle } from '@/components/ChannelToggle';
 import { Button } from '@/components/ui/button';
@@ -27,13 +28,13 @@ export function ForgotPasswordForm({
   onMethodChange,
   apiError,
 }: ForgotPasswordFormProps) {
+  const { t } = useTranslation();
   const method = useWatch({ control, name: 'method' });
 
   return (
     <View className="gap-4">
       <Text variant="muted">
-        Escolha como receber o código e informe o dado cadastrado. Se os dados estiverem corretos, você receberá um
-        código para redefinir a senha.
+        {t('forgotPassword.intro')}
       </Text>
 
       {apiError && <Text className="text-center text-sm text-error">{apiError.message}</Text>}
@@ -42,13 +43,13 @@ export function ForgotPasswordForm({
 
       {method === 'email' ? (
         <View className="gap-1.5">
-          <Label>E-mail</Label>
+          <Label>{t('common.email')}</Label>
           <Controller
             control={control}
             name="email"
             render={({ field: { value, onChange, onBlur } }) => (
               <Input
-                placeholder="voce@email.com"
+                placeholder={t('common.emailPlaceholder')}
                 autoCapitalize="none"
                 keyboardType="email-address"
                 value={value}
@@ -61,12 +62,12 @@ export function ForgotPasswordForm({
         </View>
       ) : (
         <View className="gap-1.5">
-          <Label>Telefone</Label>
+          <Label>{t('common.phone')}</Label>
           <Controller
             control={control}
             name="phone"
             render={({ field: { value, onChange, onBlur } }) => (
-              <PhoneField value={value ?? ''} onChange={onChange} onBlur={onBlur} placeholder="(11) 98765-4321" />
+              <PhoneField value={value ?? ''} onChange={onChange} onBlur={onBlur} placeholder={t('common.phonePlaceholder')} />
             )}
           />
           {errors.phone && <Text className="text-sm text-error">{errors.phone.message}</Text>}
@@ -74,7 +75,7 @@ export function ForgotPasswordForm({
       )}
 
       <Button onPress={onSubmit} disabled={isSubmitting}>
-        <Text>{isSubmitting ? 'Enviando...' : 'Enviar código'}</Text>
+        <Text>{isSubmitting ? t('common.sending') : t('forgotPassword.submit')}</Text>
       </Button>
     </View>
   );

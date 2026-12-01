@@ -2,6 +2,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useQueryClient } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
+import { useTranslation } from 'react-i18next';
 
 import {
   updateUserRequestSchema,
@@ -14,6 +15,7 @@ import { useAuthStore } from '@/store/authStore';
 import { ProfileEditForm } from '../components/ProfileEditForm';
 
 export function ProfileEditContainer() {
+  const { t } = useTranslation();
   const userId = useAuthStore((state) => state.userId);
   const queryClient = useQueryClient();
   const { data: me } = useMe();
@@ -42,7 +44,7 @@ export function ProfileEditContainer() {
       {
         onSuccess: () => {
           queryClient.invalidateQueries({ queryKey: ['me'] });
-          setSuccessMessage('Dados atualizados com sucesso.');
+          setSuccessMessage(t('profile.updated'));
         },
       }
     );

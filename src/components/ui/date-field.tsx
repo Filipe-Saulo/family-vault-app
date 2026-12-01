@@ -6,6 +6,8 @@ import DateTimePicker, { DateTimePickerAndroid } from '@react-native-community/d
 import { CalendarIcon } from 'lucide-react-native';
 import * as React from 'react';
 import { Platform, Pressable, View } from 'react-native';
+import { useTranslation } from 'react-i18next';
+import { getLocale } from '@/i18n';
 
 interface DateFieldProps {
   value?: string;
@@ -34,10 +36,12 @@ function formatDisplayDate(value?: string): string | undefined {
   const date = parseIsoDate(value);
   const day = String(date.getDate()).padStart(2, '0');
   const month = String(date.getMonth() + 1).padStart(2, '0');
-  return `${day}/${month}/${date.getFullYear()}`;
+  return getLocale() === 'en-US' ? `${month}/${day}/${date.getFullYear()}` : `${day}/${month}/${date.getFullYear()}`;
 }
 
-function DateField({ value, onChange, onBlur, placeholder = 'Selecione a data' }: DateFieldProps) {
+function DateField({ value, onChange, onBlur, placeholder }: DateFieldProps) {
+  const { t } = useTranslation();
+  const placeholderText = placeholder ?? t('dateField.placeholder');
   const [showIosPicker, setShowIosPicker] = React.useState(false);
 
   const openPicker = () => {
@@ -63,11 +67,11 @@ function DateField({ value, onChange, onBlur, placeholder = 'Selecione a data' }
         <Pressable
           onPress={openPicker}
           accessibilityRole="button"
-          accessibilityLabel={displayValue ? `Data selecionada: ${displayValue}. Alterar data` : placeholder}
+          accessibilityLabel={displayValue ? t('dateField.selected', { date: displayValue }) : placeholderText}
           className="dark:bg-input/30 border-input bg-background flex h-10 flex-1 flex-row items-center gap-2 rounded-md border px-3 py-1 shadow-sm shadow-black/5 sm:h-9">
           <Icon as={CalendarIcon} className="text-muted-foreground size-4" />
           <Text className={cn('text-base leading-5', !displayValue && 'text-muted-foreground/50')}>
-            {displayValue ?? placeholder}
+            {displayValue ?? placeholderText}
           </Text>
         </Pressable>
         <Button
@@ -77,7 +81,7 @@ function DateField({ value, onChange, onBlur, placeholder = 'Selecione a data' }
             onChange(toIsoDate(new Date()));
             onBlur?.();
           }}>
-          <Text>Hoje</Text>
+          <Text>{t('common.today')}</Text>
         </Button>
       </View>
 

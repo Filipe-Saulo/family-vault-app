@@ -6,6 +6,7 @@ import { COUNTRIES, DEFAULT_COUNTRY, countryCodeToFlagEmoji, type Country } from
 import { ChevronDown } from 'lucide-react-native';
 import * as React from 'react';
 import { FlatList, Pressable, useWindowDimensions, View } from 'react-native';
+import { useTranslation } from 'react-i18next';
 
 interface PhoneFieldProps {
   value?: string;
@@ -42,7 +43,8 @@ function formatBrazilianNumber(digits: string): string {
   return `(${areaCode}) ${rest.slice(0, splitAt)}-${rest.slice(splitAt)}`;
 }
 
-function PhoneField({ value, onChange, onBlur, placeholder = 'Número de telefone' }: PhoneFieldProps) {
+function PhoneField({ value, onChange, onBlur, placeholder }: PhoneFieldProps) {
+  const { t } = useTranslation();
   const [selectedCountry, setSelectedCountry] = React.useState<Country>(DEFAULT_COUNTRY);
   const [pickerOpen, setPickerOpen] = React.useState(false);
   const [search, setSearch] = React.useState('');
@@ -71,13 +73,15 @@ function PhoneField({ value, onChange, onBlur, placeholder = 'Número de telefon
     onChange(`${country.dialCode} ${digits}`.trimEnd());
   };
 
+  const countryName = React.useCallback((country: Country) => (country.code === 'BR' ? t('phone.brazil') : country.name), [t]);
+
   const filteredCountries = React.useMemo(() => {
     const query = search.trim().toLowerCase();
     if (!query) return COUNTRIES;
     return COUNTRIES.filter(
-      (country) => country.name.toLowerCase().includes(query) || country.dialCode.includes(query)
+      (country) => countryName(country).toLowerCase().includes(query) || country.dialCode.includes(query)
     );
-  }, [search]);
+  }, [search, countryName]);
 
   // The dialog's overlay centers its content with no defined width/height, so
   // percentage classNames can't resolve against anything - compute real pixel
@@ -102,17 +106,17 @@ function PhoneField({ value, onChange, onBlur, placeholder = 'Número de telefon
           onChangeText={handleChangeNumber}
           onBlur={onBlur}
           keyboardType="phone-pad"
-          placeholder={placeholder}
+          placeholder={placeholder ?? t('phone.placeholder')}
         />
       </View>
 
       <Dialog open={pickerOpen} onOpenChange={setPickerOpen}>
         <DialogContent style={{ width: dialogWidth, maxWidth: dialogWidth, maxHeight: dialogMaxHeight }}>
-          <DialogTitle>Selecione o país</DialogTitle>
+          <DialogTitle>{t('phone.selectCountry')}</DialogTitle>
           <Input
             value={search}
             onChangeText={setSearch}
-            placeholder="Buscar por nome ou DDI"
+            placeholder={t('phone.searchPlaceholder')}
             autoCapitalize="none"
           />
           <FlatList
@@ -124,7 +128,7 @@ function PhoneField({ value, onChange, onBlur, placeholder = 'Número de telefon
                 onPress={() => handleSelectCountry(item)}
                 className="active:bg-accent flex-row items-center gap-3 rounded-md px-2 py-2.5">
                 <Text className="text-lg">{countryCodeToFlagEmoji(item.code)}</Text>
-                <Text className="flex-1">{item.name}</Text>
+                <Text className="flex-1">{countryName(item)}</Text>
                 <Text className="text-muted-foreground">{item.dialCode}</Text>
               </Pressable>
             )}

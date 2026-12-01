@@ -1,6 +1,7 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
 import { Keyboard, View } from 'react-native';
+import { useTranslation } from 'react-i18next';
 
 import { Button } from '@/components/ui/button';
 import {
@@ -28,6 +29,7 @@ interface NewCategoryDialogProps {
 
 /** Creates an expense category without leaving the bill review (confirming a bill only takes expense categories). */
 export function NewCategoryDialog({ open, onOpenChange, onCreated }: NewCategoryDialogProps) {
+  const { t } = useTranslation();
   const queryClient = useQueryClient();
   const [description, setDescription] = useState('');
   const { data: purposes, isLoading: isLoadingPurposes } = useCategoryPurposes(true);
@@ -84,15 +86,15 @@ export function NewCategoryDialog({ open, onOpenChange, onCreated }: NewCategory
     <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogContent style={{ marginBottom: keyboardHeight }}>
         <DialogHeader>
-          <DialogTitle>Nova categoria</DialogTitle>
-          <DialogDescription>A categoria é criada como despesa e já fica selecionada nesta conta.</DialogDescription>
+          <DialogTitle>{t('categories.new')}</DialogTitle>
+          <DialogDescription>{t('categories.newDescription')}</DialogDescription>
         </DialogHeader>
         <View className="gap-1.5">
-          <Label nativeID="new-category-description-label">Descrição</Label>
+          <Label nativeID="new-category-description-label">{t('categories.description')}</Label>
           <Input
             value={description}
             onChangeText={setDescription}
-            placeholder="Ex: Moradia"
+            placeholder={t('categories.newPlaceholder')}
             aria-labelledby="new-category-description-label"
             autoFocus
             onSubmitEditing={onSubmit}
@@ -100,18 +102,18 @@ export function NewCategoryDialog({ open, onOpenChange, onCreated }: NewCategory
           />
         </View>
         {purposeMissing && (
-          <Text className="text-center text-sm text-error">Não foi possível carregar a finalidade Despesa.</Text>
+          <Text className="text-center text-sm text-error">{t('categories.purposeFailed')}</Text>
         )}
         {error && <Text className="text-center text-sm text-error">{error.message}</Text>}
         <DialogFooter>
           {/* The footer is column-reverse on phones: the first button ends up at the bottom. */}
           <DialogClose asChild>
             <Button variant="outline" disabled={isSaving}>
-              <Text>Cancelar</Text>
+              <Text>{t('common.cancel')}</Text>
             </Button>
           </DialogClose>
           <Button onPress={onSubmit} disabled={isSaving || !description.trim() || !expensePurpose}>
-            <Text>{isSaving ? 'Criando...' : 'Criar categoria'}</Text>
+            <Text>{isSaving ? t('mcpTokens.creating') : t('categories.create')}</Text>
           </Button>
         </DialogFooter>
       </DialogContent>

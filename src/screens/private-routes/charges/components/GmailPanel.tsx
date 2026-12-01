@@ -1,4 +1,5 @@
 import { ActivityIndicator, ScrollView, View } from 'react-native';
+import { useTranslation } from 'react-i18next';
 
 import { ErrorState } from '@/components/ErrorState';
 import { Button } from '@/components/ui/button';
@@ -45,20 +46,21 @@ function ScanProgress({
   scanErrorMessage,
   onRetryScan,
 }: Pick<GmailPanelProps, 'scan' | 'scanTimedOut' | 'scanErrorMessage' | 'onRetryScan'>) {
+  const { t } = useTranslation();
   if (scan?.status === 'Failed') {
-    return <Text className="text-sm text-error">A verificação falhou. Tente de novo em instantes.</Text>;
+    return <Text className="text-sm text-error">{t('gmail.scanFailed')}</Text>;
   }
   if (isGmailScanFinished(scan)) {
     return (
       <Text className="text-sm text-success">
-        {scan?.found ? `Verificação concluída: ${scan.found} documento(s) lido(s).` : 'Nenhuma conta nova no Gmail.'}
+        {scan?.found ? t('gmail.scanDone', { count: scan.found }) : t('gmail.noNewBills')}
       </Text>
     );
   }
   if (scanTimedOut) {
     return (
       <Text variant="muted" className="text-sm">
-        A leitura está demorando. As contas aparecem em &quot;Para revisar&quot; quando ficarem prontas.
+        {t('gmail.scanSlow')}
       </Text>
     );
   }
@@ -69,7 +71,7 @@ function ScanProgress({
     <View className="flex-row items-center gap-2">
       <ActivityIndicator />
       <Text className="text-sm">
-        {scan && scan.found > 0 ? `Lendo as contas: ${scan.processed} de ${scan.found}.` : 'Procurando e-mails...'}
+        {scan && scan.found > 0 ? t('gmail.reading', { processed: scan.processed, found: scan.found }) : t('gmail.searching')}
       </Text>
     </View>
   );
@@ -93,6 +95,7 @@ function IgnoredSenders({
   | 'removingIgnoredSenderId'
   | 'removeIgnoredSenderErrorMessage'
 >) {
+  const { t } = useTranslation();
   if (isIgnoredSendersLoading) return <ActivityIndicator />;
   if (ignoredSendersErrorMessage) {
     return <ErrorState message={ignoredSendersErrorMessage} onRetry={onRetryIgnoredSenders} />;
@@ -100,7 +103,7 @@ function IgnoredSenders({
   if (!ignoredSenders?.length) {
     return (
       <Text variant="muted" className="text-sm">
-        Nenhum remetente ignorado.
+        {t('gmail.noIgnored')}
       </Text>
     );
   }
@@ -115,9 +118,9 @@ function IgnoredSenders({
             variant="outline"
             size="sm"
             disabled={removingIgnoredSenderId !== null}
-            accessibilityLabel={`Voltar a ler os e-mails de ${item.sender}`}
+            accessibilityLabel={t('gmail.undoIgnoreA11y', { sender: item.sender })}
             onPress={() => onRemoveIgnoredSender(item.id)}>
-            <Text>{removingIgnoredSenderId === item.id ? 'Desfazendo...' : 'Desfazer'}</Text>
+            <Text>{removingIgnoredSenderId === item.id ? t('gmail.undoing') : t('gmail.undo')}</Text>
           </Button>
         </View>
       ))}
@@ -127,6 +130,7 @@ function IgnoredSenders({
 }
 
 export function GmailPanel(props: GmailPanelProps) {
+  const { t } = useTranslation();
   const {
     status,
     isStatusLoading,
@@ -162,7 +166,7 @@ export function GmailPanel(props: GmailPanelProps) {
       <Card className="mb-4">
         <CardContent>
           <ErrorState
-            message={statusErrorMessage ?? 'Não foi possível ler a conexão com o Gmail.'}
+            message={statusErrorMessage ?? t('gmail.statusFailed')}
             onRetry={onRetryStatus}
           />
         </CardContent>
@@ -182,16 +186,16 @@ export function GmailPanel(props: GmailPanelProps) {
           <>
             <Text variant="muted" className="text-sm">
               {status.status === 'Revoked'
-                ? 'O acesso ao Gmail expirou ou foi revogado. Reconecte para continuar buscando contas.'
-                : 'Conecte o Gmail para buscar as contas com PDF que chegam por e-mail.'}
+                ? t('gmail.revokedHint')
+                : t('gmail.connectHint')}
             </Text>
             <Button size="sm" disabled={isConnecting} onPress={onConnect}>
               <Text>
                 {isConnecting
-                  ? 'Abrindo o Google...'
+                  ? t('gmail.openingGoogle')
                   : status.status === 'Revoked'
-                    ? 'Reconectar Gmail'
-                    : 'Conectar Gmail'}
+                    ? t('gmail.reconnect')
+                    : t('gmail.connect')}
               </Text>
             </Button>
           </>
@@ -201,31 +205,30 @@ export function GmailPanel(props: GmailPanelProps) {
           <>
             {status.googleEmail && (
               <Text variant="muted" className="text-sm">
-                Conectado como {status.googleEmail}
+                {t('gmail.connectedAs', { email: status.googleEmail })}
               </Text>
             )}
             {isInitialScanRunning && initialScanTimedOut ? (
               <Text variant="muted" className="text-sm">
-                A primeira verificação está demorando. As contas aparecem em &quot;Para revisar&quot; quando ficarem
-                prontas; se nada aparecer, toque em &quot;Buscar novas contas&quot;.
+                {t('gmail.initialSlow')}
               </Text>
             ) : isInitialScanRunning ? (
               <View className="flex-row items-center gap-2">
                 <ActivityIndicator />
-                <Text className="flex-1 text-sm">Primeira verificação em andamento: lendo os últimos 90 dias.</Text>
+                <Text className="flex-1 text-sm">{t('gmail.initialRunning')}</Text>
               </View>
             ) : (
               <Text variant="muted" className="text-sm">
                 {status.syncedUntil
-                  ? `Última verificação: ${formatUtcDateTime(status.syncedUntil)}`
-                  : 'Nenhuma verificação concluída.'}
+                  ? t('gmail.lastScan', { date: formatUtcDateTime(status.syncedUntil) })
+                  : t('gmail.noScanYet')}
               </Text>
             )}
             <Button
               size="sm"
               disabled={isStartingScan || isScanning || (isInitialScanRunning && !initialScanTimedOut)}
               onPress={onStartScan}>
-              <Text>{isStartingScan ? 'Iniciando...' : 'Buscar novas contas'}</Text>
+              <Text>{isStartingScan ? t('gmail.starting') : t('gmail.scanNow')}</Text>
             </Button>
             {startScanErrorMessage && <Text className="text-sm text-error">{startScanErrorMessage}</Text>}
             {isTrackingScan && (
@@ -233,7 +236,7 @@ export function GmailPanel(props: GmailPanelProps) {
                 <ScanProgress {...props} />
                 {!isScanning && (
                   <Button variant="ghost" size="sm" onPress={onClearScan}>
-                    <Text>Fechar</Text>
+                    <Text>{t('common.close')}</Text>
                   </Button>
                 )}
               </>
@@ -246,10 +249,10 @@ export function GmailPanel(props: GmailPanelProps) {
         {hasConnection && (
           <View className="flex-row gap-2">
             <Button className="flex-1" variant="ghost" size="sm" onPress={onToggleIgnoredSenders}>
-              <Text>{showIgnoredSenders ? 'Ocultar ignorados' : 'Remetentes ignorados'}</Text>
+              <Text>{showIgnoredSenders ? t('gmail.hideIgnored') : t('gmail.ignoredSenders')}</Text>
             </Button>
             <Button className="flex-1" variant="ghost" size="sm" onPress={onDisconnect}>
-              <Text>Desconectar</Text>
+              <Text>{t('gmail.disconnect')}</Text>
             </Button>
           </View>
         )}

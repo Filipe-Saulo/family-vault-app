@@ -1,5 +1,6 @@
 import { Controller, type Control, type FieldErrors } from 'react-hook-form';
 import { View } from 'react-native';
+import { useTranslation } from 'react-i18next';
 
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -16,12 +17,13 @@ interface ChangePasswordFormProps {
 }
 
 export function ChangePasswordForm({ control, errors, isSubmitting, onSubmit, apiError }: ChangePasswordFormProps) {
+  const { t } = useTranslation();
   return (
     <View className="gap-4">
       {apiError && <Text className="text-center text-sm text-error">{apiError.message}</Text>}
 
       <View className="gap-1.5">
-        <Label>Senha atual</Label>
+        <Label>{t('profile.currentPassword')}</Label>
         <Controller
           control={control}
           name="currentPassword"
@@ -33,7 +35,7 @@ export function ChangePasswordForm({ control, errors, isSubmitting, onSubmit, ap
       </View>
 
       <View className="gap-1.5">
-        <Label>Nova senha</Label>
+        <Label>{t('resetPassword.newPassword')}</Label>
         <Controller
           control={control}
           name="password"
@@ -45,7 +47,7 @@ export function ChangePasswordForm({ control, errors, isSubmitting, onSubmit, ap
       </View>
 
       <View className="gap-1.5">
-        <Label>Confirmar nova senha</Label>
+        <Label>{t('resetPassword.confirmNewPassword')}</Label>
         <Controller
           control={control}
           name="passwordConfirm"
@@ -59,7 +61,7 @@ export function ChangePasswordForm({ control, errors, isSubmitting, onSubmit, ap
       </View>
 
       <Button onPress={onSubmit} disabled={isSubmitting}>
-        <Text>{isSubmitting ? 'Salvando...' : 'Trocar senha'}</Text>
+        <Text>{isSubmitting ? t('common.saving') : t('profile.changePassword')}</Text>
       </Button>
     </View>
   );

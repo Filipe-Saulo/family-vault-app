@@ -5,6 +5,7 @@ import { Label } from '@/components/ui/label';
 import { Text } from '@/components/ui/text';
 import { cn } from '@/lib/react-native-reusables/utils';
 import { useWindowDimensions, View } from 'react-native';
+import { useTranslation } from 'react-i18next';
 
 import { DashboardMonthNav } from './DashboardMonthNav';
 
@@ -35,6 +36,7 @@ export function DashboardFilterDialog({
   onEndDateChange,
   onApply,
 }: DashboardFilterDialogProps) {
+  const { t } = useTranslation();
   const canApply = mode === 'month' || (startDate !== '' && endDate !== '' && startDate <= endDate);
 
   // The dialog's overlay centers its content with no defined width, so a
@@ -46,7 +48,7 @@ export function DashboardFilterDialog({
   return (
     <DialogContent style={{ width: dialogWidth, maxWidth: dialogWidth }}>
       <DialogHeader>
-        <DialogTitle>Filtrar período</DialogTitle>
+        <DialogTitle>{t('home.filterPeriod')}</DialogTitle>
       </DialogHeader>
 
       <View className="flex-row gap-2">
@@ -54,13 +56,13 @@ export function DashboardFilterDialog({
           className={cn('flex-1')}
           variant={mode === 'month' ? 'default' : 'outline'}
           onPress={() => onModeChange('month')}>
-          <Text>Mês</Text>
+          <Text>{t('home.month')}</Text>
         </Button>
         <Button
           className={cn('flex-1')}
           variant={mode === 'range' ? 'default' : 'outline'}
           onPress={() => onModeChange('range')}>
-          <Text>Período personalizado</Text>
+          <Text>{t('home.customPeriod')}</Text>
         </Button>
       </View>
 
@@ -73,28 +75,28 @@ export function DashboardFilterDialog({
             isNextDisabled={offset >= 0}
           />
           <Button variant="ghost" size="sm" onPress={() => onOffsetChange(0)} disabled={offset === 0}>
-            <Text>Mês atual</Text>
+            <Text>{t('home.currentMonth')}</Text>
           </Button>
         </View>
       ) : (
         <View className="gap-3">
           <View className="gap-1.5">
-            <Label>Data inicial</Label>
+            <Label>{t('home.startDate')}</Label>
             <DateField value={startDate} onChange={onStartDateChange} />
           </View>
           <View className="gap-1.5">
-            <Label>Data final</Label>
+            <Label>{t('home.endDate')}</Label>
             <DateField value={endDate} onChange={onEndDateChange} />
           </View>
           {startDate && endDate && startDate > endDate && (
-            <Text className="text-sm text-error">A data final não pode ser antes da inicial.</Text>
+            <Text className="text-sm text-error">{t('home.endBeforeStart')}</Text>
           )}
         </View>
       )}
 
       <DialogFooter>
         <Button onPress={onApply} disabled={!canApply}>
-          <Text>Aplicar</Text>
+          <Text>{t('home.apply')}</Text>
         </Button>
       </DialogFooter>
     </DialogContent>

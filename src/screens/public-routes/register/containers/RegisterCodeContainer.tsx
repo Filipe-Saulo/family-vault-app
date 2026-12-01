@@ -3,6 +3,7 @@ import { useNavigation, useRoute, type RouteProp } from '@react-navigation/nativ
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
+import { useTranslation } from 'react-i18next';
 
 import { useResendCountdown } from '@/lib/resend-countdown';
 import type { PublicRoutes } from '@/navigation/public-routes/publicRoutes';
@@ -16,6 +17,7 @@ import { useNoticeStore } from '@/store/noticeStore';
 import { RegisterCodeForm } from '../components/RegisterCodeForm';
 
 export function RegisterCodeContainer() {
+  const { t } = useTranslation();
   const navigation = useNavigation<NativeStackNavigationProp<PublicRoutes>>();
   const { form, sentAt } = useRoute<RouteProp<PublicRoutes, 'registerCode'>>().params;
   const { mutate, isPending, error, reset: resetMutation } = useRegister();
@@ -41,8 +43,8 @@ export function RegisterCodeContainer() {
         onSuccess: (message) => {
           navigation.navigate('login');
           showNotice({
-            title: 'Conta criada',
-            message: message ?? 'Cadastro realizado com sucesso. Faça login para continuar.',
+            title: t('registerCode.createdTitle'),
+            message: message ?? t('registerCode.createdMessage'),
           });
         },
       }
@@ -55,7 +57,7 @@ export function RegisterCodeContainer() {
     resend(form, {
       onSuccess: () => {
         restart();
-        setResendMessage('Novo código solicitado.');
+        setResendMessage(t('registerCode.newCodeRequested'));
       },
     });
   };

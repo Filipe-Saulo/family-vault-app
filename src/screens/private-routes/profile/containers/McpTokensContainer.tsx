@@ -4,6 +4,7 @@ import * as Clipboard from 'expo-clipboard';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { View } from 'react-native';
+import { useTranslation } from 'react-i18next';
 
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { Text } from '@/components/ui/text';
@@ -27,6 +28,7 @@ interface CreatedToken {
 }
 
 export function McpTokensContainer() {
+  const { t } = useTranslation();
   const queryClient = useQueryClient();
   const { data: tokens, isLoading, error, refetch } = useMcpTokens();
   const createMutation = useCreateMcpToken();
@@ -73,7 +75,7 @@ export function McpTokensContainer() {
       setCopied(true);
       setCopyErrorMessage(null);
     } catch {
-      setCopyErrorMessage('Não foi possível copiar. Selecione o texto e copie à mão.');
+      setCopyErrorMessage(t('mcpTokens.copyFailed'));
     }
   };
 
@@ -94,8 +96,7 @@ export function McpTokensContainer() {
   return (
     <View className="gap-6">
       <Text variant="muted" className="text-sm">
-        Um token deixa um cliente de IA (como o Claude Code) ler, sem alterar nada, as suas transações, o resumo, as
-        categorias e as contas para revisar. Cada token só vê os seus dados.
+        {t('mcpTokens.intro')}
       </Text>
 
       {created ? (
@@ -109,7 +110,7 @@ export function McpTokensContainer() {
         />
       ) : atLimit ? (
         <Text variant="muted" className="text-sm">
-          Você já tem {MAX_ACTIVE_MCP_TOKENS} tokens ativos. Revogue um para criar outro.
+          {t('mcpTokens.limitReached', { max: MAX_ACTIVE_MCP_TOKENS })}
         </Text>
       ) : (
         <McpTokenCreateForm
@@ -122,7 +123,7 @@ export function McpTokensContainer() {
       )}
 
       <View className="gap-2">
-        <Text className="font-medium">Seus tokens</Text>
+        <Text className="font-medium">{t('mcpTokens.yourTokens')}</Text>
         <McpTokenList
           tokens={tokens}
           isLoading={isLoading}
@@ -138,10 +139,10 @@ export function McpTokensContainer() {
       <ConfirmDialog
         open={isRevokeOpen}
         onOpenChange={setIsRevokeOpen}
-        title="Revogar token"
-        description={`O token "${tokenToRevoke?.name ?? ''}" para de funcionar na hora. Quem o usa vai precisar de um novo.`}
-        confirmLabel="Revogar"
-        confirmingLabel="Revogando..."
+        title={t('mcpTokens.revokeTitle')}
+        description={t('mcpTokens.revokeConfirm', { name: tokenToRevoke?.name ?? '' })}
+        confirmLabel={t('mcpTokens.revoke')}
+        confirmingLabel={t('mcpTokens.revoking')}
         isConfirming={revokeMutation.isPending}
         errorMessage={revokeMutation.error?.message}
         onOpen={revokeMutation.reset}

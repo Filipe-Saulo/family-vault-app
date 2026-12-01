@@ -1,5 +1,6 @@
 import { AxiosError, create, isAxiosError, type InternalAxiosRequestConfig } from 'axios';
 
+import { getLanguage } from '@/i18n';
 import { authStoreHelpers } from '@/store/authStore';
 import type { ApiResponse } from '@/types/entities/api-response';
 
@@ -21,6 +22,8 @@ export const api = create({
 });
 
 api.interceptors.request.use((config) => {
+  // The API answers messages, e-mails and SMS in this language.
+  config.headers['Accept-Language'] = getLanguage();
   const token = authStoreHelpers.getToken();
   if (token) {
     config.headers.Authorization = `Bearer ${token}`;

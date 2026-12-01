@@ -1,5 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
+import { useTranslation } from 'react-i18next';
 
 import { CategoriesStack } from './categories-stack/CategoriesStack';
 import { ChargesStack } from './charges-stack/ChargesStack';
@@ -11,13 +12,14 @@ import { TransactionsStack } from './transactions-stack/TransactionsStack';
 const Tab = createBottomTabNavigator<PrivateRoutes>();
 
 export function PrivateTabs() {
+  const { t } = useTranslation();
   return (
     <Tab.Navigator screenOptions={{ headerShown: false }}>
       <Tab.Screen
         name="homeStack"
         component={HomeStack}
         options={{
-          title: 'Início',
+          title: t('tabs.home'),
           tabBarIcon: ({ color, size }) => <Ionicons name="home-outline" color={color} size={size} />,
         }}
       />
@@ -25,7 +27,7 @@ export function PrivateTabs() {
         name="transactionsStack"
         component={TransactionsStack}
         options={{
-          title: 'Transações',
+          title: t('tabs.transactions'),
           tabBarIcon: ({ color, size }) => (
             <Ionicons name="swap-horizontal-outline" color={color} size={size} />
           ),
@@ -35,7 +37,7 @@ export function PrivateTabs() {
         name="chargesStack"
         component={ChargesStack}
         options={{
-          title: 'Contas',
+          title: t('tabs.bills'),
           tabBarIcon: ({ color, size }) => <Ionicons name="receipt-outline" color={color} size={size} />,
         }}
       />
@@ -43,7 +45,7 @@ export function PrivateTabs() {
         name="categoriesStack"
         component={CategoriesStack}
         options={{
-          title: 'Categorias',
+          title: t('tabs.categories'),
           tabBarIcon: ({ color, size }) => <Ionicons name="pricetags-outline" color={color} size={size} />,
         }}
       />
@@ -51,7 +53,7 @@ export function PrivateTabs() {
         name="profileStack"
         component={ProfileStack}
         options={{
-          title: 'Perfil',
+          title: t('tabs.profile'),
           tabBarIcon: ({ color, size }) => <Ionicons name="person-outline" color={color} size={size} />,
         }}
       />

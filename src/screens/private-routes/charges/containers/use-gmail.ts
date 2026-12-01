@@ -3,6 +3,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import * as Linking from 'expo-linking';
 import * as WebBrowser from 'expo-web-browser';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { t } from '@/i18n';
 
 import { GMAIL_RETURN_URL, isGmailScanFinished, parseGmailRedirect } from '@/lib/gmail';
 import { useConnectGmail } from '@/services/gmail/connect-gmail-service';
@@ -96,7 +97,7 @@ export function useGmail() {
       const result = await WebBrowser.openAuthSessionAsync(authorizationUrl, GMAIL_RETURN_URL);
       if (result.type === 'success') handleRedirect(result.url);
     } catch {
-      setRedirectErrorMessage('Não foi possível abrir o navegador. Tente de novo.');
+      setRedirectErrorMessage(t('gmail.browserFailed'));
     } finally {
       setIsAuthorizing(false);
       // A (re)connection resets the saved point and starts a new Initial scan.

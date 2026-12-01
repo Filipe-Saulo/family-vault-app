@@ -23,3 +23,7 @@ jest.mock('expo-secure-store', () => {
     deleteItemAsync: jest.fn(async (key: string) => void data.delete(key)),
   };
 });
+
+jest.mock('expo-localization', () => ({
+  getLocales: () => [{ languageCode: 'pt', languageTag: 'pt-BR' }],
+}));

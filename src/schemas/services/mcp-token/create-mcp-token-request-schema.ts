@@ -1,7 +1,9 @@
 import { z } from 'zod';
 
+import { msg } from '@/i18n/zod';
+
 export const createMcpTokenRequestSchema = z.object({
-  name: z.string().trim().min(1, 'Dê um nome ao token.').max(100, 'Nome muito longo.'),
+  name: z.string().trim().min(1, msg('validation.tokenNameRequired')).max(100, msg('validation.nameTooLong')),
   expiresInDays: z.union([z.literal(30), z.literal(90), z.literal(365)]),
 });
 

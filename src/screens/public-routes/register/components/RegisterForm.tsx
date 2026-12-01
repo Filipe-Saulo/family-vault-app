@@ -1,5 +1,6 @@
 import { Controller, useWatch, type Control, type FieldErrors } from 'react-hook-form';
 import { View } from 'react-native';
+import { useTranslation } from 'react-i18next';
 
 import { ChannelToggle } from '@/components/ChannelToggle';
 import { Button } from '@/components/ui/button';
@@ -20,6 +21,7 @@ interface RegisterFormProps {
 }
 
 export function RegisterForm({ control, errors, isSubmitting, onSubmit, onMethodChange, apiError }: RegisterFormProps) {
+  const { t } = useTranslation();
   const method = useWatch({ control, name: 'method' });
 
   return (
@@ -27,31 +29,31 @@ export function RegisterForm({ control, errors, isSubmitting, onSubmit, onMethod
       {apiError && <Text className="text-center text-sm text-error">{apiError.message}</Text>}
 
       <View className="gap-1.5">
-        <Label>Nome</Label>
+        <Label>{t('register.firstName')}</Label>
         <Controller
           control={control}
           name="firstName"
           render={({ field: { value, onChange, onBlur } }) => (
-            <Input placeholder="Ex: Maria" value={value} onChangeText={onChange} onBlur={onBlur} />
+            <Input placeholder={t('register.firstNamePlaceholder')} value={value} onChangeText={onChange} onBlur={onBlur} />
           )}
         />
         {errors.firstName && <Text className="text-sm text-error">{errors.firstName.message}</Text>}
       </View>
 
       <View className="gap-1.5">
-        <Label>Sobrenome</Label>
+        <Label>{t('register.lastName')}</Label>
         <Controller
           control={control}
           name="lastName"
           render={({ field: { value, onChange, onBlur } }) => (
-            <Input placeholder="Ex: Silva" value={value} onChangeText={onChange} onBlur={onBlur} />
+            <Input placeholder={t('register.lastNamePlaceholder')} value={value} onChangeText={onChange} onBlur={onBlur} />
           )}
         />
         {errors.lastName && <Text className="text-sm text-error">{errors.lastName.message}</Text>}
       </View>
 
       <View className="gap-1.5">
-        <Label>Idade</Label>
+        <Label>{t('register.age')}</Label>
         <Controller
           control={control}
           name="age"
@@ -73,19 +75,19 @@ export function RegisterForm({ control, errors, isSubmitting, onSubmit, onMethod
       </View>
 
       <View className="gap-1.5">
-        <Label>Receber o código por</Label>
+        <Label>{t('register.receiveCodeBy')}</Label>
         <ChannelToggle method={method} onChange={onMethodChange} />
       </View>
 
       {method === 'email' ? (
         <View className="gap-1.5">
-          <Label>E-mail</Label>
+          <Label>{t('common.email')}</Label>
           <Controller
             control={control}
             name="email"
             render={({ field: { value, onChange, onBlur } }) => (
               <Input
-                placeholder="voce@email.com"
+                placeholder={t('common.emailPlaceholder')}
                 autoCapitalize="none"
                 keyboardType="email-address"
                 value={value}
@@ -98,12 +100,12 @@ export function RegisterForm({ control, errors, isSubmitting, onSubmit, onMethod
         </View>
       ) : (
         <View className="gap-1.5">
-          <Label>Telefone</Label>
+          <Label>{t('common.phone')}</Label>
           <Controller
             control={control}
             name="phoneNumber"
             render={({ field: { value, onChange, onBlur } }) => (
-              <PhoneField value={value ?? ''} onChange={onChange} onBlur={onBlur} placeholder="(11) 98765-4321" />
+              <PhoneField value={value ?? ''} onChange={onChange} onBlur={onBlur} placeholder={t('common.phonePlaceholder')} />
             )}
           />
           {errors.phoneNumber && <Text className="text-sm text-error">{errors.phoneNumber.message}</Text>}
@@ -111,7 +113,7 @@ export function RegisterForm({ control, errors, isSubmitting, onSubmit, onMethod
       )}
 
       <View className="gap-1.5">
-        <Label>Senha</Label>
+        <Label>{t('common.password')}</Label>
         <Controller
           control={control}
           name="password"
@@ -123,7 +125,7 @@ export function RegisterForm({ control, errors, isSubmitting, onSubmit, onMethod
       </View>
 
       <View className="gap-1.5">
-        <Label>Confirmar senha</Label>
+        <Label>{t('register.confirmPassword')}</Label>
         <Controller
           control={control}
           name="passwordConfirm"
@@ -137,7 +139,7 @@ export function RegisterForm({ control, errors, isSubmitting, onSubmit, onMethod
       </View>
 
       <Button onPress={onSubmit} disabled={isSubmitting}>
-        <Text>{isSubmitting ? 'Enviando...' : 'Continuar'}</Text>
+        <Text>{isSubmitting ? t('common.sending') : t('common.continue')}</Text>
       </Button>
     </View>
   );

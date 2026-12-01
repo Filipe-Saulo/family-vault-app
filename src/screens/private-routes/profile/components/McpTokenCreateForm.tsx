@@ -1,5 +1,6 @@
 import { Controller, type Control, type FieldErrors } from 'react-hook-form';
 import { View } from 'react-native';
+import { useTranslation } from 'react-i18next';
 
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -17,22 +18,23 @@ interface McpTokenCreateFormProps {
 }
 
 export function McpTokenCreateForm({ control, errors, onSubmit, isSubmitting, apiErrorMessage }: McpTokenCreateFormProps) {
+  const { t } = useTranslation();
   return (
     <View className="gap-4">
       <View className="gap-1.5">
-        <Label>Nome</Label>
+        <Label>{t('mcpTokens.name')}</Label>
         <Controller
           control={control}
           name="name"
           render={({ field: { value, onChange, onBlur } }) => (
-            <Input value={value} onChangeText={onChange} onBlur={onBlur} placeholder="Ex.: Claude Code no notebook" />
+            <Input value={value} onChangeText={onChange} onBlur={onBlur} placeholder={t('mcpTokens.namePlaceholder')} />
           )}
         />
         {errors.name && <Text className="text-sm text-error">{errors.name.message}</Text>}
       </View>
 
       <View className="gap-1.5">
-        <Label>Validade</Label>
+        <Label>{t('mcpTokens.validity')}</Label>
         <Controller
           control={control}
           name="expiresInDays"
@@ -43,9 +45,9 @@ export function McpTokenCreateForm({ control, errors, onSubmit, isSubmitting, ap
                   key={days}
                   className="flex-1"
                   variant={value === days ? 'default' : 'outline'}
-                  accessibilityLabel={`Validade de ${days} dias`}
+                  accessibilityLabel={t('mcpTokens.validityA11y', { days })}
                   onPress={() => onChange(days)}>
-                  <Text>{days} dias</Text>
+                  <Text>{t('mcpTokens.days', { days })}</Text>
                 </Button>
               ))}
             </View>
@@ -56,7 +58,7 @@ export function McpTokenCreateForm({ control, errors, onSubmit, isSubmitting, ap
       {apiErrorMessage && <Text className="text-sm text-error">{apiErrorMessage}</Text>}
 
       <Button onPress={onSubmit} disabled={isSubmitting}>
-        <Text>{isSubmitting ? 'Criando...' : 'Criar token'}</Text>
+        <Text>{isSubmitting ? t('mcpTokens.creating') : t('mcpTokens.create')}</Text>
       </Button>
     </View>
   );

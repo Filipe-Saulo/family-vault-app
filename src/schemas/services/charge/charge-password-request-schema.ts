@@ -1,10 +1,12 @@
 import { z } from 'zod';
 
+import { msg } from '@/i18n/zod';
+
 export const chargePasswordRequestSchema = z.object({
   password: z
-    .string({ message: 'Informe a senha.' })
-    .min(1, 'Informe a senha.')
-    .max(100, 'A senha deve ter no máximo 100 caracteres.'),
+    .string(msg('validation.enterPassword'))
+    .min(1, msg('validation.enterPassword'))
+    .max(100, msg('validation.passwordTooLong')),
   rememberForSender: z.boolean(),
 });
 

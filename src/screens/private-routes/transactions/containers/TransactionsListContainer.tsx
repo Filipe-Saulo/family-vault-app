@@ -2,6 +2,7 @@ import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useQueryClient } from '@tanstack/react-query';
 import { useCallback, useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { hasPermission, hasRole } from '@/lib/permissions';
@@ -16,6 +17,7 @@ import { TransactionList } from '../components/TransactionList';
 const PAGE_SIZE = 20;
 
 export function TransactionsListContainer() {
+  const { t } = useTranslation();
   const navigation = useNavigation<NativeStackNavigationProp<TransactionsStackRoutes>>();
   const queryClient = useQueryClient();
   const [transactionToDelete, setTransactionToDelete] = useState<Transaction | null>(null);
@@ -100,8 +102,8 @@ export function TransactionsListContainer() {
       <ConfirmDialog
         open={transactionToDelete !== null}
         onOpenChange={(open) => !open && setTransactionToDelete(null)}
-        title="Excluir transação"
-        description={`Tem certeza que deseja excluir "${transactionToDelete?.description ?? ''}"? Essa ação não pode ser desfeita.`}
+        title={t('transactions.deleteTitle')}
+        description={t('transactions.deleteConfirm', { name: transactionToDelete?.description ?? '' })}
         isConfirming={isDeleting}
         errorMessage={deleteError?.message}
         onOpen={resetDelete}

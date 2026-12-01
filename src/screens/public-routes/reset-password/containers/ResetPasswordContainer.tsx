@@ -3,6 +3,7 @@ import { useNavigation, useRoute, type RouteProp } from '@react-navigation/nativ
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
+import { useTranslation } from 'react-i18next';
 
 import { useResendCountdown } from '@/lib/resend-countdown';
 import type { PublicRoutes } from '@/navigation/public-routes/publicRoutes';
@@ -17,6 +18,7 @@ import { useNoticeStore } from '@/store/noticeStore';
 import { ResetPasswordForm } from '../components/ResetPasswordForm';
 
 export function ResetPasswordContainer() {
+  const { t } = useTranslation();
   const navigation = useNavigation<NativeStackNavigationProp<PublicRoutes>>();
   const { phone, email, sentAt } = useRoute<RouteProp<PublicRoutes, 'resetPassword'>>().params;
   const { remaining, restart } = useResendCountdown(sentAt);
@@ -41,7 +43,7 @@ export function ResetPasswordContainer() {
       {
         onSuccess: () => {
           navigation.navigate('login');
-          showNotice({ title: 'Senha redefinida', message: 'Senha redefinida. Entre com a nova senha.' });
+          showNotice({ title: t('resetPassword.doneTitle'), message: t('resetPassword.doneMessage') });
         },
       }
     );
@@ -55,7 +57,7 @@ export function ResetPasswordContainer() {
       {
         onSuccess: () => {
           restart();
-          setResendMessage('Se os dados estiverem corretos, você receberá um código.');
+          setResendMessage(t('resetPassword.codeSent'));
         },
       }
     );
