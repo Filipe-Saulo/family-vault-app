@@ -33,7 +33,7 @@ export function ProfileEditContainer() {
   });
 
   useEffect(() => {
-    if (me) reset({ firstName: me.firstName, lastName: me.lastName, age: me.age });
+    if (me) reset({ firstName: me.firstName, lastName: me.lastName, age: me.age ?? undefined });
   }, [me, reset]);
 
   const onSubmit = handleSubmit((values) => {

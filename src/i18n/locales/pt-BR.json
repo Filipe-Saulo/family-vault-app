@@ -293,6 +293,8 @@
     "darkTheme": "Tema escuro",
     "deleteAccount": "Excluir conta",
     "deleteAccountConfirm": "Tem certeza que deseja excluir sua conta? Essa ação não pode ser desfeita.",
+    "completeTitle": "Complete seu cadastro",
+    "completeHint": "Informe sua idade para continuar.",
     "signOut": "Sair",
     "updated": "Dados atualizados com sucesso.",
     "passwordChangedTitle": "Senha alterada",
