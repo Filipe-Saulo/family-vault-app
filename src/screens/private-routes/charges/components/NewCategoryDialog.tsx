@@ -1,6 +1,6 @@
 import { useQueryClient } from '@tanstack/react-query';
-import { useState } from 'react';
-import { View } from 'react-native';
+import { useEffect, useState } from 'react';
+import { Keyboard, View } from 'react-native';
 
 import { Button } from '@/components/ui/button';
 import {
@@ -34,6 +34,18 @@ export function NewCategoryDialog({ open, onOpenChange, onCreated }: NewCategory
   const { mutate: createCategory, isPending, error, reset } = useCreateCategory();
   const expensePurpose = purposes?.find((purpose) => purpose.code === PurposeCode.Expense);
   const [isRefreshing, setIsRefreshing] = useState(false);
+
+  // Edge-to-edge (SDK 57): the window does not shrink with the keyboard, and the dialog stays centered on the whole
+  // screen, with its buttons behind the keyboard. The bottom margin centers it in the space above the keyboard.
+  const [keyboardHeight, setKeyboardHeight] = useState(0);
+  useEffect(() => {
+    const show = Keyboard.addListener('keyboardDidShow', (event) => setKeyboardHeight(event.endCoordinates.height));
+    const hide = Keyboard.addListener('keyboardDidHide', () => setKeyboardHeight(0));
+    return () => {
+      show.remove();
+      hide.remove();
+    };
+  }, []);
 
   // Every way of closing (cancel, backdrop, back button, success) passes here: clear it so the next open starts clean.
   const handleOpenChange = (next: boolean) => {
@@ -70,7 +82,7 @@ export function NewCategoryDialog({ open, onOpenChange, onCreated }: NewCategory
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogContent>
+      <DialogContent style={{ marginBottom: keyboardHeight }}>
         <DialogHeader>
           <DialogTitle>Nova categoria</DialogTitle>
           <DialogDescription>A categoria é criada como despesa e já fica selecionada nesta conta.</DialogDescription>
