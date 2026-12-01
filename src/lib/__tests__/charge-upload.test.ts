@@ -13,6 +13,7 @@ function makeCharge(overrides: Partial<Charge>): Charge {
     dueDate: null,
     barcode: null,
     suggestedCategoryId: null,
+    suggestedNewCategoryName: null,
     possibleDuplicateTransactionId: null,
     extractionSource: 'Document',
     possibleDuplicateChargeId: null,
