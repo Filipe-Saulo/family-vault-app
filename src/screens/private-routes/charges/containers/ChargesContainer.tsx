@@ -40,6 +40,13 @@ function useRefreshing(refetch: () => Promise<unknown>) {
   return { isRefreshing, onRefresh };
 }
 
+function withoutKey<V>(map: ReadonlyMap<number, V>, key: number): ReadonlyMap<number, V> {
+  if (!map.has(key)) return map;
+  const next = new Map(map);
+  next.delete(key);
+  return next;
+}
+
 export function ChargesContainer() {
   const navigation = useNavigation<NativeStackNavigationProp<ChargesStackRoutes>>();
   const route = useRoute<RouteProp<ChargesStackRoutes, 'charges'>>();
@@ -80,30 +87,36 @@ export function ChargesContainer() {
     [categoriesLookup]
   );
   const { mutateAsync: confirmCharge } = useConfirmCharge();
-  const [approvingChargeId, setApprovingChargeId] = useState<number | null>(null);
-  const [approveError, setApproveError] = useState<{ chargeId: number; message: string } | null>(null);
-  // State only updates on the next render: two quick taps would both pass a state check and send two POSTs.
-  const approvingRef = useRef(false);
+  // Each card approves on its own: only the tapped one shows "Aprovando...", the others stay usable.
+  const [approvingChargeIds, setApprovingChargeIds] = useState<ReadonlySet<number>>(new Set());
+  const [approveErrors, setApproveErrors] = useState<ReadonlyMap<number, string>>(new Map());
+  // State only updates on the next render: two quick taps on the same card would both pass a state check.
+  const approvingRef = useRef(new Set<number>());
 
   // mutateAsync, not mutate's callbacks: those are dropped if the screen unmounts mid-request, and the
   // transactions and dashboard would then miss the new expense.
   const handleApprove = useCallback(
     async (charge: Charge) => {
+      const { chargeId } = charge;
       const payload = getQuickApproval(charge, expenseCategoryNames);
-      if (!payload || approvingRef.current) return;
-      approvingRef.current = true;
-      setApproveError(null);
-      setApprovingChargeId(charge.chargeId);
+      if (!payload || approvingRef.current.has(chargeId)) return;
+      approvingRef.current.add(chargeId);
+      setApproveErrors((current) => withoutKey(current, chargeId));
+      setApprovingChargeIds((current) => new Set(current).add(chargeId));
       let confirmed = false;
       try {
-        await confirmCharge({ chargeId: charge.chargeId, payload });
+        await confirmCharge({ chargeId, payload });
         confirmed = true;
       } catch (error) {
         // toAppError in the service always throws an Error with a message for the user.
-        setApproveError({ chargeId: charge.chargeId, message: (error as Error).message });
+        setApproveErrors((current) => new Map(current).set(chargeId, (error as Error).message));
       } finally {
-        approvingRef.current = false;
-        setApprovingChargeId(null);
+        approvingRef.current.delete(chargeId);
+        setApprovingChargeIds((current) => {
+          const next = new Set(current);
+          next.delete(chargeId);
+          return next;
+        });
         // Also on error: a 409 means it was already handled elsewhere, and the list should drop it.
         queryClient.invalidateQueries({ queryKey: ['charges'] });
       }
@@ -269,8 +282,8 @@ export function ChargesContainer() {
           onReview={handleReview}
           expenseCategoryNames={expenseCategoryNames}
           onApprove={handleApprove}
-          approvingChargeId={approvingChargeId}
-          approveError={approveError}
+          approvingChargeIds={approvingChargeIds}
+          approveErrors={approveErrors}
         />
       ) : (
         <ChargeFailureList

@@ -39,8 +39,6 @@ interface ChargeRowProps {
   canApprove: boolean;
   onApprove: (charge: Charge) => void;
   isApproving: boolean;
-  /** Another bill is being approved: one at a time. */
-  approveDisabled: boolean;
   approveErrorMessage: string | null;
 }
 
@@ -51,7 +49,6 @@ const ChargeRow = memo(function ChargeRow({
   canApprove,
   onApprove,
   isApproving,
-  approveDisabled,
   approveErrorMessage,
 }: ChargeRowProps) {
   const title = charge.description ?? charge.issuer ?? 'Conta sem descrição';
@@ -99,7 +96,7 @@ const ChargeRow = memo(function ChargeRow({
               size="sm"
               accessibilityRole="button"
               accessibilityLabel={`Aprovar conta ${title}`}
-              disabled={isApproving || approveDisabled}
+              disabled={isApproving}
               onPress={() => onApprove(charge)}>
               <Text>{isApproving ? 'Aprovando...' : 'Aprovar'}</Text>
             </Button>
@@ -137,8 +134,9 @@ interface ChargeListProps {
   /** Expense categories by id: names the suggestion and decides whether "Aprovar" shows. */
   expenseCategoryNames: Map<number, string>;
   onApprove: (charge: Charge) => void;
-  approvingChargeId: number | null;
-  approveError: { chargeId: number; message: string } | null;
+  /** Cards being approved: each one on its own. */
+  approvingChargeIds: ReadonlySet<number>;
+  approveErrors: ReadonlyMap<number, string>;
 }
 
 const keyExtractor = (item: Charge) => String(item.chargeId);
@@ -158,8 +156,8 @@ export function ChargeList({
   onReview,
   expenseCategoryNames,
   onApprove,
-  approvingChargeId,
-  approveError,
+  approvingChargeIds,
+  approveErrors,
 }: ChargeListProps) {
   const renderItem = useCallback(
     ({ item }: { item: Charge }) => (
@@ -171,12 +169,11 @@ export function ChargeList({
         }
         canApprove={getQuickApproval(item, expenseCategoryNames) !== null}
         onApprove={onApprove}
-        isApproving={approvingChargeId === item.chargeId}
-        approveDisabled={approvingChargeId !== null}
-        approveErrorMessage={approveError?.chargeId === item.chargeId ? approveError.message : null}
+        isApproving={approvingChargeIds.has(item.chargeId)}
+        approveErrorMessage={approveErrors.get(item.chargeId) ?? null}
       />
     ),
-    [onReview, expenseCategoryNames, onApprove, approvingChargeId, approveError]
+    [onReview, expenseCategoryNames, onApprove, approvingChargeIds, approveErrors]
   );
 
   // Loading and a failed first load show in place of the items, below the header.
