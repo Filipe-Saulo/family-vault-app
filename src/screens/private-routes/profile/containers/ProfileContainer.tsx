@@ -10,12 +10,14 @@ import type { ProfileStackRoutes } from '@/navigation/private-routes/profile-sta
 import { useDeleteUser } from '@/services/user/delete-user-service';
 import { useMe } from '@/services/user/get-me-service';
 import { useAuthStore } from '@/store/authStore';
+import { useTutorialStore } from '@/store/tutorialStore';
 
 import { ThemeToggle } from '../components/ThemeToggle';
 
 export function ProfileContainer() {
   const navigation = useNavigation<NativeStackNavigationProp<ProfileStackRoutes>>();
   const userId = useAuthStore((state) => state.userId);
+  const openTutorial = useTutorialStore((state) => state.openTutorial);
   const { data: me } = useMe();
   const { mutate: deleteUser, isPending: isDeleting, error: deleteError, reset: resetDelete } = useDeleteUser();
 
@@ -49,6 +51,10 @@ export function ProfileContainer() {
 
       <Button variant="outline" onPress={() => navigation.navigate('mcpTokens')}>
         <Text>Tokens do MCP</Text>
+      </Button>
+
+      <Button variant="outline" onPress={openTutorial}>
+        <Text>Ver tutorial</Text>
       </Button>
 
       <ThemeToggle />
