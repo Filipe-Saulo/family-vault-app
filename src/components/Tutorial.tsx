@@ -31,8 +31,8 @@ const STEPS: TutorialStep[] = [
     description: 'Confira o que a IA leu. Com a categoria sugerida, "Aprovar" cria a despesa num toque.',
   },
   {
-    title: 'Categorias e painel',
-    description: 'Crie suas categorias e acompanhe no Início o mês por categoria.',
+    title: 'Seu dinheiro sob controle',
+    description: 'Organize tudo em categorias e descubra no Início para onde vai cada centavo.',
   },
 ];
 
