@@ -115,6 +115,7 @@ export function TransactionFormContainer({ transaction }: TransactionFormContain
       hasCategorySelected={Boolean(categoryId)}
       mode={transaction ? 'edit' : 'create'}
       apiError={createError ?? updateError}
+      currency={transaction?.currency}
     />
   );
 }

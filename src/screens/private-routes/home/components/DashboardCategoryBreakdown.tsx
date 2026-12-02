@@ -9,9 +9,11 @@ import type { DashboardSummary } from '@/types/entities/dashboard-summary';
 
 interface DashboardCategoryBreakdownProps {
   byCategory: DashboardSummary['byCategory'];
+  currency?: string;
+  approximate?: boolean;
 }
 
-export function DashboardCategoryBreakdown({ byCategory }: DashboardCategoryBreakdownProps) {
+export function DashboardCategoryBreakdown({ byCategory, currency, approximate }: DashboardCategoryBreakdownProps) {
   const { t } = useTranslation();
   const maxTotal = Math.max(1, ...byCategory.map((item) => item.total));
 
@@ -35,7 +37,8 @@ export function DashboardCategoryBreakdown({ byCategory }: DashboardCategoryBrea
               <View className="flex-row items-center justify-between">
                 <Text className="text-sm">{item.categoryDescription}</Text>
                 <Text className={isIncome ? 'text-sm font-medium text-success' : 'text-sm font-medium text-error'}>
-                  {formatCurrency(item.total)}
+                  {approximate ? '≈ ' : ''}
+                  {formatCurrency(item.total, currency)}
                 </Text>
               </View>
               <View className="h-2 w-full overflow-hidden rounded-full bg-muted">

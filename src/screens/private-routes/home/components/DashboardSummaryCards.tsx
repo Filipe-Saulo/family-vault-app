@@ -9,29 +9,32 @@ interface DashboardSummaryCardsProps {
   totalIncome: number;
   totalExpense: number;
   balance: number;
+  currency?: string;
+  approximate?: boolean;
 }
 
-export function DashboardSummaryCards({ totalIncome, totalExpense, balance }: DashboardSummaryCardsProps) {
+export function DashboardSummaryCards({ totalIncome, totalExpense, balance, currency, approximate }: DashboardSummaryCardsProps) {
   const { t } = useTranslation();
+  const money = (value: number) => `${approximate ? '≈ ' : ''}${formatCurrency(value, currency)}`;
   return (
     <View className="gap-3">
       <Card>
         <CardContent className="flex-row items-center justify-between">
           <Text variant="muted">{t('home.income')}</Text>
-          <Text className="font-medium text-success">{formatCurrency(totalIncome)}</Text>
+          <Text className="font-medium text-success">{money(totalIncome)}</Text>
         </CardContent>
       </Card>
       <Card>
         <CardContent className="flex-row items-center justify-between">
           <Text variant="muted">{t('home.expenses')}</Text>
-          <Text className="font-medium text-error">{formatCurrency(totalExpense)}</Text>
+          <Text className="font-medium text-error">{money(totalExpense)}</Text>
         </CardContent>
       </Card>
       <Card>
         <CardContent className="flex-row items-center justify-between">
           <Text variant="muted">{t('home.balance')}</Text>
           <Text className={balance >= 0 ? 'font-medium text-success' : 'font-medium text-error'}>
-            {formatCurrency(balance)}
+            {money(balance)}
           </Text>
         </CardContent>
       </Card>

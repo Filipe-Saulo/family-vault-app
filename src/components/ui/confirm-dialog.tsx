@@ -33,6 +33,8 @@ interface ConfirmDialogProps {
   children?: ReactNode;
   /** Shows a button that closes the dialog without confirming. */
   cancelLabel?: string;
+  /** Confirm button style; destructive unless the action is not a deletion. */
+  confirmVariant?: 'destructive' | 'default';
 }
 
 export function ConfirmDialog({
@@ -49,6 +51,7 @@ export function ConfirmDialog({
   confirmingLabel,
   children,
   cancelLabel,
+  confirmVariant = 'destructive',
 }: ConfirmDialogProps) {
   const { t } = useTranslation();
   return (
@@ -75,7 +78,7 @@ export function ConfirmDialog({
               </Button>
             </DialogClose>
           )}
-          <Button variant="destructive" onPress={onConfirm} disabled={isConfirming}>
+          <Button variant={confirmVariant} onPress={onConfirm} disabled={isConfirming}>
             <Text>{isConfirming ? (confirmingLabel ?? t('common.deleting')) : (confirmLabel ?? t('common.delete'))}</Text>
           </Button>
         </DialogFooter>

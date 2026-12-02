@@ -85,8 +85,14 @@ export function DashboardContainer() {
             totalIncome={data.totalIncome}
             totalExpense={data.totalExpense}
             balance={data.balance}
+            currency={data.currency}
+            approximate={data.approximate}
           />
-          <DashboardCategoryBreakdown byCategory={data.byCategory} />
+          <DashboardCategoryBreakdown
+            byCategory={data.byCategory}
+            currency={data.currency}
+            approximate={data.approximate}
+          />
         </>
       )}
     </View>

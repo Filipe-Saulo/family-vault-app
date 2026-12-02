@@ -8,8 +8,9 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Text } from '@/components/ui/text';
-import { formatCurrency } from '@/lib/format';
+import { currencyPlaceholder, formatCurrency, parseCurrencyInput } from '@/lib/format';
 import type { ManualChargeRequestSchema } from '@/schemas/services/charge/manual-charge-request-schema';
+import { useUserCurrency } from '@/services/user/use-user-currency';
 import type { Category } from '@/types/entities/category';
 
 interface ChargeManualFormProps {
@@ -33,6 +34,7 @@ export function ChargeManualForm({
   apiError,
 }: ChargeManualFormProps) {
   const { t } = useTranslation();
+  const currency = useUserCurrency();
   return (
     <ScrollView contentContainerClassName="gap-4 pb-8" keyboardShouldPersistTaps="handled">
       <Text variant="muted" className="text-sm">
@@ -83,16 +85,15 @@ export function ChargeManualForm({
           name="amount"
           render={({ field: { value, onChange, onBlur } }) => (
             <Input
-              value={value ? formatCurrency(value) : ''}
+              value={value ? formatCurrency(value, currency) : ''}
               onChangeText={(text) => {
-                const digits = text.replace(/\D/g, '');
-                const amount = digits ? Number(digits) / 100 : 0;
+                const amount = parseCurrencyInput(text, currency);
                 onChange(amount > 0 ? amount : undefined);
               }}
               onBlur={onBlur}
               keyboardType="number-pad"
               aria-labelledby="manual-amount-label"
-              placeholder="R$ 0,00"
+              placeholder={currencyPlaceholder(currency)}
             />
           )}
         />

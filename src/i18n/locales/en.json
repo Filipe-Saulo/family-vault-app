@@ -300,6 +300,13 @@
     "passwordChangedTitle": "Password changed",
     "passwordChangedMessage": "Password changed. Sign in again."
   },
+  "currency": {
+    "label": "Currency",
+    "confirmTitle": "Change currency to {{currency}}?",
+    "confirmDescription": "What has already been recorded stays in its original currency. Only new entries use the new currency.",
+    "confirm": "Change",
+    "saving": "Saving..."
+  },
   "language": {
     "label": "Language",
     "system": "Automatic",

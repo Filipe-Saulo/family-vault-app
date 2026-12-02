@@ -350,7 +350,7 @@ export function ChargesContainer() {
               {duplicatePrompt
                 ? t('charges.duplicateDialogDescription', {
                     description: duplicatePrompt.match.description,
-                    amount: formatCurrency(duplicatePrompt.match.amount),
+                    amount: formatCurrency(duplicatePrompt.match.amount, duplicatePrompt.match.currency),
                     date: formatDateOnlyBR(duplicatePrompt.match.date.slice(0, 10)),
                   })
                 : ''}

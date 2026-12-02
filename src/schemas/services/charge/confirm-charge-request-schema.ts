@@ -17,6 +17,8 @@ export const confirmChargeRequestSchema = confirmChargeBaseSchema
   .extend({
     categoryId: z.number(msg('validation.categoryRequired')).optional(),
     newCategoryName: z.string().trim().min(1).max(255).optional(),
+    // Currency of `amount` (the user's when converted, else the bill's); absent on older flows.
+    currency: z.string().length(3).optional(),
   })
   .refine((value) => (value.categoryId != null) !== (value.newCategoryName != null), {
     ...msg('validation.categoryRequired'),

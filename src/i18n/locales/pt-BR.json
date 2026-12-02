@@ -300,6 +300,13 @@
     "passwordChangedTitle": "Senha alterada",
     "passwordChangedMessage": "Senha alterada. Entre novamente."
   },
+  "currency": {
+    "label": "Moeda",
+    "confirmTitle": "Mudar a moeda para {{currency}}?",
+    "confirmDescription": "O que já foi lançado continua na moeda original. Só os novos lançamentos usam a nova moeda.",
+    "confirm": "Mudar",
+    "saving": "Salvando..."
+  },
   "language": {
     "label": "Idioma",
     "system": "Automático",
