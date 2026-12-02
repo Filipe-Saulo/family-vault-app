@@ -32,10 +32,26 @@ function makeCharge(overrides: Partial<Charge> = {}): Charge {
 const categories = new Map<number, string>([[2, 'Moradia']]);
 
 describe('getQuickApproval', () => {
+  it('sends the converted amount in the user currency when there is one', () => {
+    const result = getQuickApproval(
+      makeCharge({ amount: 20, currency: 'USD', convertedAmount: 110.4, userCurrency: 'BRL' }),
+      categories
+    );
+    expect(result).toMatchObject({ amount: 110.4, currency: 'BRL' });
+  });
+
+  it('sends the bill amount in the bill currency when there is no conversion', () => {
+    expect(getQuickApproval(makeCharge({ amount: 20, currency: 'USD' }), categories)).toMatchObject({
+      amount: 20,
+      currency: 'USD',
+    });
+  });
+
   it('approves with an existing suggested category and sends categoryId', () => {
     expect(getQuickApproval(makeCharge(), categories)).toEqual({
       description: 'Conta de luz',
       amount: 120.5,
+      currency: 'BRL',
       dueDate: '2026-12-20',
       categoryId: 2,
     });
@@ -50,6 +66,7 @@ describe('getQuickApproval', () => {
     expect(result).toEqual({
       description: 'Conta de luz',
       amount: 120.5,
+      currency: 'BRL',
       dueDate: '2026-12-20',
       newCategoryName: 'Pets',
     });
