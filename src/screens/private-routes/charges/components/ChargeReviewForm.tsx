@@ -13,9 +13,10 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Text } from '@/components/ui/text';
+import { getChargeAmount } from '@/lib/charge-amount';
 import { formatBarcode, onlyDigits } from '@/lib/barcode';
 import { duplicateChargeWarning, emailBodyWarning } from '@/lib/charge-upload-failure';
-import { formatCurrency } from '@/lib/format';
+import { currencyPlaceholder, formatCurrency, parseCurrencyInput } from '@/lib/format';
 import type { ConfirmChargeRequestSchema } from '@/schemas/services/charge/confirm-charge-request-schema';
 import { useCharge } from '@/services/charge/get-charge-service';
 import type { Category } from '@/types/entities/category';
@@ -129,6 +130,7 @@ export function ChargeReviewForm({
   apiError,
 }: ChargeReviewFormProps) {
   const { t } = useTranslation();
+  const { currency } = getChargeAmount(charge);
   return (
     <ScrollView contentContainerClassName="gap-4 pb-8" keyboardShouldPersistTaps="handled">
       {charge.extractionSource === 'EmailBody' && (
@@ -186,16 +188,15 @@ export function ChargeReviewForm({
           name="amount"
           render={({ field: { value, onChange, onBlur } }) => (
             <Input
-              value={value ? formatCurrency(value) : ''}
+              value={value ? formatCurrency(value, currency) : ''}
               onChangeText={(text) => {
-                const digits = text.replace(/\D/g, '');
-                const amount = digits ? Number(digits) / 100 : 0;
+                const amount = parseCurrencyInput(text, currency);
                 onChange(amount > 0 ? amount : undefined);
               }}
               onBlur={onBlur}
               keyboardType="number-pad"
               aria-labelledby="charge-amount-label"
-              placeholder="R$ 0,00"
+              placeholder={currencyPlaceholder(currency)}
             />
           )}
         />

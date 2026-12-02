@@ -23,6 +23,10 @@ export interface Charge {
   status: ChargeStatus;
   transactionId: number | null;
   createdAt: string;
+  // Additive API fields: missing currency means BRL. convertedAmount/userCurrency only when the bill is in another currency.
+  currency?: string;
+  convertedAmount?: number | null;
+  userCurrency?: string | null;
 }
 
 export interface ChargeFailure {
@@ -46,6 +50,8 @@ export interface ChargeDuplicateMatch {
   description: string;
   amount: number;
   date: string;
+  // Additive API field: missing means BRL.
+  currency?: string;
 }
 
 export interface ChargeDuplicateCheck {

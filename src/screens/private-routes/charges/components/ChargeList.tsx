@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Text } from '@/components/ui/text';
 import { duplicateChargeWarning, emailBodyLabel } from '@/lib/charge-upload-failure';
+import { getChargeAmount } from '@/lib/charge-amount';
 import { formatCurrency } from '@/lib/format';
 import { formatDateOnlyBR } from '@/lib/month-range';
 import type { Charge } from '@/types/entities/charge';
@@ -24,8 +25,10 @@ export const isNewCategorySuggestion = (charge: Charge) =>
  */
 export function getQuickApproval(charge: Charge, expenseCategoryNames: Map<number, string>) {
   const description = (charge.description ?? charge.issuer ?? '').trim();
-  if (!description || charge.amount == null || charge.amount <= 0 || !charge.dueDate) return null;
-  const base = { description, amount: charge.amount, dueDate: charge.dueDate.slice(0, 10) };
+  if (!description || !charge.dueDate) return null;
+  const { amount, currency } = getChargeAmount(charge);
+  if (amount == null || amount <= 0) return null;
+  const base = { description, amount, currency, dueDate: charge.dueDate.slice(0, 10) };
   const categoryId = charge.suggestedCategoryId;
   if (categoryId != null) return expenseCategoryNames.has(categoryId) ? { ...base, categoryId } : null;
   const newCategoryName = charge.suggestedNewCategoryName?.trim();
@@ -72,7 +75,11 @@ const ChargeRow = memo(function ChargeRow({
             </Text>
           </View>
           <Text className="font-medium text-error">
-            {charge.amount != null ? formatCurrency(charge.amount) : t('charges.amountToFill')}
+            {charge.amount == null
+              ? t('charges.amountToFill')
+              : charge.convertedAmount != null
+                ? `${formatCurrency(charge.amount, charge.currency)} ≈ ${formatCurrency(charge.convertedAmount, charge.userCurrency)}`
+                : formatCurrency(charge.amount, charge.currency)}
           </Text>
         </View>
         {charge.possibleDuplicateTransactionId != null && (

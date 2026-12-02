@@ -14,8 +14,9 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { Text } from '@/components/ui/text';
-import { formatCurrency } from '@/lib/format';
+import { currencyPlaceholder, formatCurrency, parseCurrencyInput } from '@/lib/format';
 import type { CreateTransactionRequestSchema } from '@/schemas/services/transaction/create-transaction-request-schema';
+import { useUserCurrency } from '@/services/user/use-user-currency';
 import type { Category } from '@/types/entities/category';
 import type { TransactionType } from '@/types/entities/transaction-type';
 
@@ -30,6 +31,8 @@ interface TransactionFormProps {
   hasCategorySelected: boolean;
   mode: 'create' | 'edit';
   apiError?: Error | null;
+  // Editing keeps the transaction's own currency; creating uses the logged user's.
+  currency?: string;
 }
 
 export function TransactionForm({
@@ -43,8 +46,11 @@ export function TransactionForm({
   hasCategorySelected,
   mode,
   apiError,
+  currency: transactionCurrency,
 }: TransactionFormProps) {
   const { t } = useTranslation();
+  const userCurrency = useUserCurrency();
+  const currency = transactionCurrency ?? userCurrency;
   return (
     <View className="gap-4">
       {apiError && <Text className="text-center text-sm text-error">{apiError.message}</Text>}
@@ -120,16 +126,15 @@ export function TransactionForm({
           name="amount"
           render={({ field: { value, onChange, onBlur } }) => (
             <Input
-              value={value ? formatCurrency(value) : ''}
+              value={value ? formatCurrency(value, currency) : ''}
               onChangeText={(text) => {
-                const digits = text.replace(/\D/g, '');
-                const amount = digits ? Number(digits) / 100 : 0;
+                const amount = parseCurrencyInput(text, currency);
                 onChange(amount > 0 ? amount : undefined);
               }}
               onBlur={onBlur}
               keyboardType="number-pad"
               aria-labelledby="transaction-amount-label"
-              placeholder={t('common.amountPlaceholder')}
+              placeholder={currencyPlaceholder(currency)}
             />
           )}
         />

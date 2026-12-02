@@ -13,6 +13,7 @@ import { useMe } from '@/services/user/get-me-service';
 import { useAuthStore } from '@/store/authStore';
 import { useTutorialStore } from '@/store/tutorialStore';
 
+import { CurrencySelector } from '../components/CurrencySelector';
 import { LanguageToggle } from '../components/LanguageToggle';
 import { ThemeToggle } from '../components/ThemeToggle';
 
@@ -63,6 +64,8 @@ export function ProfileContainer() {
       <ThemeToggle />
 
       <LanguageToggle />
+
+      <CurrencySelector />
 
       <ConfirmDialog
         trigger={

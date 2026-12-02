@@ -20,4 +20,8 @@ export interface Transaction {
   };
   createdAt: string;
   updatedAt: string | null;
+  // Additive API fields: missing currency means BRL. original* only when it came from a bill in another currency.
+  currency?: string;
+  originalAmount?: number | null;
+  originalCurrency?: string | null;
 }

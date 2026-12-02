@@ -41,7 +41,7 @@ const TransactionRow = memo(function TransactionRow({
         </View>
         <View className="items-end gap-2">
           <Text className={isIncome ? 'font-medium text-success' : 'font-medium text-error'}>
-            {isIncome ? '+' : '-'} {formatCurrency(transaction.amount)}
+            {isIncome ? '+' : '-'} {formatCurrency(transaction.amount, transaction.currency)}
           </Text>
           {canModify && (
             <View className="flex-row gap-2">

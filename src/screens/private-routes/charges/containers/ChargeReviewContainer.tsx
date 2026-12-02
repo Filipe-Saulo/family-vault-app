@@ -17,6 +17,7 @@ import {
   type ConfirmChargeRequestSchema,
 } from '@/schemas/services/charge/confirm-charge-request-schema';
 import { useCategoriesLookup } from '@/services/category/lookup-categories-service';
+import { getChargeAmount } from '@/lib/charge-amount';
 import { useConfirmCharge } from '@/services/charge/confirm-charge-service';
 import { useDismissCharge } from '@/services/charge/dismiss-charge-service';
 import type { Charge } from '@/types/entities/charge';
@@ -67,7 +68,8 @@ export function ChargeReviewContainer({ charge }: ChargeReviewContainerProps) {
     resolver: zodResolver(confirmChargeRequestSchema),
     defaultValues: {
       description: charge.description ?? charge.issuer ?? '',
-      amount: charge.amount ?? undefined,
+      // Converted amount (user's currency) when the API sent one, else the bill's own amount and currency.
+      amount: getChargeAmount(charge).amount ?? undefined,
       dueDate: charge.dueDate?.slice(0, 10) ?? '',
       // A new-category suggestion starts selected as "(nova) X".
       newCategoryName: isNewCategorySuggestion(charge) ? (charge.suggestedNewCategoryName ?? '').trim() : undefined,
@@ -111,7 +113,7 @@ export function ChargeReviewContainer({ charge }: ChargeReviewContainerProps) {
 
   const onConfirm = handleSubmit((values) => {
     confirmCharge(
-      { chargeId: charge.chargeId, payload: values },
+      { chargeId: charge.chargeId, payload: { ...values, currency: getChargeAmount(charge).currency } },
       {
         onSuccess: () => {
           queryClient.invalidateQueries({ queryKey: ['charges'] });
