@@ -9,22 +9,37 @@ import { Button } from '@/components/ui/button';
 import { Text } from '@/components/ui/text';
 import type { TransactionsStackRoutes } from '@/navigation/private-routes/transactions-stack/transactionsRoutes';
 
+import { VoiceEntryButton, VoiceEntryPanel } from '../components/VoiceEntryPanel';
 import { RecurringTransactionsListContainer } from '../containers/RecurringTransactionsListContainer';
 import { TransactionsListContainer } from '../containers/TransactionsListContainer';
+import { useVoiceEntry } from '../containers/useVoiceEntry';
 
 export function TransactionsScreen() {
   const { t } = useTranslation();
   const navigation = useNavigation<NativeStackNavigationProp<TransactionsStackRoutes>>();
   const [view, setView] = useState<'transactions' | 'recurring'>('transactions');
+  const openForm = () =>
+    navigation.navigate('transactionForm', view === 'recurring' ? { repeatMonthly: true } : undefined);
+  const voice = useVoiceEntry(openForm);
 
   return (
     <SafeAreaView className="flex-1 bg-background px-4 pt-4">
       <View className="mb-4 flex-row items-center justify-between">
         <Text variant="h2">{t('transactions.title')}</Text>
-        <Button size="sm" onPress={() => navigation.navigate('transactionForm', undefined)}>
-          <Text>{t('transactions.new')}</Text>
-        </Button>
+        <View className="flex-row items-center gap-2">
+          <VoiceEntryButton status={voice.status} onPress={voice.toggle} />
+          <Button size="sm" onPress={openForm}>
+            <Text>{view === 'recurring' ? t('recurring.new') : t('transactions.new')}</Text>
+          </Button>
+        </View>
       </View>
+      <VoiceEntryPanel
+        status={voice.status}
+        transcript={voice.transcript}
+        notice={voice.notice}
+        onOpenForm={voice.openForm}
+        onDismiss={voice.dismissNotice}
+      />
       <View className="mb-4 flex-row gap-2">
         <Button
           className="flex-1"
@@ -39,6 +54,11 @@ export function TransactionsScreen() {
           <Text>{t('transactions.tabRecurring')}</Text>
         </Button>
       </View>
+      {view === 'recurring' && (
+        <Text variant="muted" className="mb-3 text-sm">
+          {t('recurring.intro')}
+        </Text>
+      )}
       {view === 'transactions' ? <TransactionsListContainer /> : <RecurringTransactionsListContainer />}
     </SafeAreaView>
   );
