@@ -127,7 +127,11 @@
     "tokenNameRequired": "Give the token a name.",
     "nameTooLong": "Name is too long.",
     "typeRequired": "Select a type.",
-    "dateRequired": "Date is required."
+    "dateRequired": "Date is required.",
+    "dayRequired": "Enter the day.",
+    "dayFixedRange": "The day must be from 1 to 31.",
+    "dayBusinessRange": "The business day must be from 1 to 20.",
+    "endBeforeStart": "The end cannot be before the start."
   },
   "common": {
     "email": "Email",
@@ -280,6 +284,10 @@
     "deleteA11y": "Delete transaction {{name}}",
     "empty": "No transactions found.",
     "deleteTitle": "Delete transaction",
+    "tabTransactions": "Transactions",
+    "tabRecurring": "Recurring",
+    "repeatMonthly": "Repeat every month",
+    "recurringBadge": "Recurring",
     "deleteConfirm": "Are you sure you want to delete \"{{name}}\"? This action cannot be undone."
   },
   "profile": {
@@ -403,5 +411,40 @@
   "kind": {
     "1": "Expense",
     "2": "Income"
+  },
+  "recurring": {
+    "empty": "No recurring transactions.",
+    "new": "New recurring",
+    "edit": "Edit recurring",
+    "ruleFixedDay": "every month on day {{day}}",
+    "ruleBusinessDay": "business day #{{day}}",
+    "next": "Next: {{date}}",
+    "noNext": "No next date",
+    "until": "Until {{date}}",
+    "status": {
+      "Active": "Active",
+      "Paused": "Paused",
+      "Ended": "Ended"
+    },
+    "pausedReason": {
+      "CategoryUnavailable": "Paused: the category was deleted or no longer fits this type."
+    },
+    "rule": "Repeat",
+    "fixedDay": "Fixed day",
+    "businessDay": "Business day",
+    "dayOfMonth": "Day of the month",
+    "businessDayNumber": "Business day number (1 to 20)",
+    "shortMonthHint": "In shorter months, the last day is used.",
+    "startDate": "Start",
+    "endDate": "End (optional)",
+    "noEnd": "No end",
+    "pause": "Pause",
+    "resume": "Resume",
+    "pauseA11y": "Pause {{name}}",
+    "resumeA11y": "Resume {{name}}",
+    "editA11y": "Edit recurring {{name}}",
+    "deleteA11y": "Delete recurring {{name}}",
+    "deleteTitle": "Delete recurring",
+    "deleteConfirm": "Delete \"{{name}}\"? What was already posted stays."
   }
 }

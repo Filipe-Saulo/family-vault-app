@@ -13,23 +13,29 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
+import { Switch } from '@/components/ui/switch';
 import { Text } from '@/components/ui/text';
 import { currencyPlaceholder, formatCurrency, parseCurrencyInput } from '@/lib/format';
-import type { CreateTransactionRequestSchema } from '@/schemas/services/transaction/create-transaction-request-schema';
+import type { TransactionFormSchema } from '@/schemas/services/transaction/transaction-form-schema';
 import { useUserCurrency } from '@/services/user/use-user-currency';
 import type { Category } from '@/types/entities/category';
 import type { TransactionType } from '@/types/entities/transaction-type';
 
 interface TransactionFormProps {
-  control: Control<CreateTransactionRequestSchema>;
-  errors: FieldErrors<CreateTransactionRequestSchema>;
+  control: Control<TransactionFormSchema>;
+  errors: FieldErrors<TransactionFormSchema>;
   onSubmit: () => void;
   isSubmitting: boolean;
   canSubmit: boolean;
   categories: Category[];
   transactionTypeOptions: TransactionType[];
   hasCategorySelected: boolean;
-  mode: 'create' | 'edit';
+  // edit-recurring edits a recurrence: the rule block is always on and the date is its start.
+  mode: 'create' | 'edit' | 'edit-recurring';
+  repeatMonthly: boolean;
+  dayRule: 'FixedDay' | 'BusinessDay';
+  onDayRuleChange: (dayRule: 'FixedDay' | 'BusinessDay') => void;
+  onDayValueTouched: () => void;
   apiError?: Error | null;
   // Editing keeps the transaction's own currency; creating uses the logged user's.
   currency?: string;
@@ -45,12 +51,17 @@ export function TransactionForm({
   transactionTypeOptions,
   hasCategorySelected,
   mode,
+  repeatMonthly,
+  dayRule,
+  onDayRuleChange,
+  onDayValueTouched,
   apiError,
   currency: transactionCurrency,
 }: TransactionFormProps) {
   const { t } = useTranslation();
   const userCurrency = useUserCurrency();
   const currency = transactionCurrency ?? userCurrency;
+  const showRule = mode === 'edit-recurring' || (mode === 'create' && repeatMonthly);
   return (
     <View className="gap-4">
       {apiError && <Text className="text-center text-sm text-error">{apiError.message}</Text>}
@@ -142,7 +153,9 @@ export function TransactionForm({
       </View>
 
       <View className="gap-1.5">
-        <Label nativeID="transaction-date-label">{t('transactions.date')}</Label>
+        <Label nativeID="transaction-date-label">
+          {showRule ? t('recurring.startDate') : t('transactions.date')}
+        </Label>
         <Controller
           control={control}
           name="transactionDate"
@@ -154,6 +167,90 @@ export function TransactionForm({
           <Text className="text-sm text-error">{errors.transactionDate.message}</Text>
         )}
       </View>
+
+      {mode === 'create' && (
+        <View className="flex-row items-center justify-between">
+          <Label nativeID="transaction-repeat-label">{t('transactions.repeatMonthly')}</Label>
+          <Controller
+            control={control}
+            name="repeatMonthly"
+            render={({ field: { value, onChange } }) => (
+              <Switch checked={value} onCheckedChange={onChange} aria-labelledby="transaction-repeat-label" />
+            )}
+          />
+        </View>
+      )}
+
+      {showRule && (
+        <View className="gap-4">
+          <View className="gap-1.5">
+            <Label>{t('recurring.rule')}</Label>
+            <View className="flex-row gap-2">
+              <Button
+                className="flex-1"
+                variant={dayRule === 'FixedDay' ? 'default' : 'outline'}
+                onPress={() => onDayRuleChange('FixedDay')}>
+                <Text>{t('recurring.fixedDay')}</Text>
+              </Button>
+              <Button
+                className="flex-1"
+                variant={dayRule === 'BusinessDay' ? 'default' : 'outline'}
+                onPress={() => onDayRuleChange('BusinessDay')}>
+                <Text>{t('recurring.businessDay')}</Text>
+              </Button>
+            </View>
+          </View>
+
+          <View className="gap-1.5">
+            <Label nativeID="transaction-day-value-label">
+              {dayRule === 'FixedDay' ? t('recurring.dayOfMonth') : t('recurring.businessDayNumber')}
+            </Label>
+            <Controller
+              control={control}
+              name="dayValue"
+              render={({ field: { value, onChange, onBlur } }) => (
+                <Input
+                  value={value === undefined ? '' : String(value)}
+                  onChangeText={(text) => {
+                    const digits = text.replace(/\D/g, '');
+                    onDayValueTouched();
+                    onChange(digits ? Number(digits) : undefined);
+                  }}
+                  onBlur={onBlur}
+                  keyboardType="number-pad"
+                  maxLength={2}
+                  aria-labelledby="transaction-day-value-label"
+                />
+              )}
+            />
+            {dayRule === 'FixedDay' && (
+              <Text variant="muted" className="text-xs">
+                {t('recurring.shortMonthHint')}
+              </Text>
+            )}
+            {errors.dayValue && <Text className="text-sm text-error">{errors.dayValue.message}</Text>}
+          </View>
+
+          <View className="gap-1.5">
+            <Label>{t('recurring.endDate')}</Label>
+            <Controller
+              control={control}
+              name="endDate"
+              render={({ field: { value, onChange, onBlur } }) => (
+                <View className="gap-2">
+                  <DateField value={value} onChange={onChange} onBlur={onBlur} placeholder={t('recurring.noEnd')} />
+                  {value ? (
+                    <Button variant="outline" size="sm" onPress={() => onChange(undefined)}>
+                      <Text>{t('recurring.noEnd')}</Text>
+                    </Button>
+                  ) : null}
+                </View>
+              )}
+            />
+            {errors.endDate && <Text className="text-sm text-error">{errors.endDate.message}</Text>}
+          </View>
+        </View>
+      )}
 
       <View className="gap-1.5">
         <Label nativeID="transaction-description-label">{t('transactions.details')}</Label>
