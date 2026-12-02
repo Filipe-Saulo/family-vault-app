@@ -287,6 +287,7 @@
     "tabTransactions": "Transações",
     "tabRecurring": "Recorrentes",
     "repeatMonthly": "Repetir todo mês",
+    "repeatMonthlyHint": "Para salário, aluguel, assinaturas: o app lança sozinho todo mês.",
     "recurringBadge": "Recorrente",
     "deleteConfirm": "Tem certeza que deseja excluir \"{{name}}\"? Essa ação não pode ser desfeita."
   },
@@ -412,9 +413,46 @@
     "1": "Despesa",
     "2": "Receita"
   },
+  "voice": {
+    "start": "Falar um lançamento",
+    "stop": "Parar de ouvir",
+    "listening": "Ouvindo...",
+    "hint": "Diga, por exemplo: \"gastei 50 no mercado ontem\".",
+    "interpreting": "Entendendo o que você disse...",
+    "nothingHeard": "Não ouvi nada. Toque no microfone e fale de novo.",
+    "nothingUnderstood": "Não consegui montar nenhum lançamento com essa fala. Tente de novo ou use o formulário.",
+    "openForm": "Abrir formulário",
+    "dismiss": "Fechar aviso",
+    "recurringBadge": "Recorrente",
+    "newCategory": "Nova categoria: {{name}}",
+    "noCategory": "Sem categoria",
+    "convertedFrom": "≈ convertido de {{amount}}",
+    "startsOn": "a partir de {{date}}",
+    "errors": {
+      "permission": "Sem permissão para usar o microfone. Libere nas configurações do aparelho ou use o formulário.",
+      "recognitionUnavailable": "Este aparelho não tem reconhecimento de voz disponível. Use o formulário.",
+      "recognitionFailed": "O reconhecimento de voz falhou. Tente de novo.",
+      "limit": "Você usou as 30 falas de hoje. Tente de novo amanhã ou use o formulário.",
+      "unavailable": "O assistente de voz está indisponível agora. Tente em instantes ou use o formulário.",
+      "saveFailed": "Não foi possível salvar.",
+      "needCategory": "Escolha uma categoria em Editar para salvar."
+    },
+    "review": {
+      "title": "Revisar lançamentos",
+      "intro": "Confira cada cartão e salve só o que estiver certo.",
+      "unrecognized": "Não entendi este trecho: \"{{text}}\"",
+      "saved": "Salvo",
+      "empty": "Nenhum lançamento para revisar.",
+      "saveA11y": "Salvar {{name}}",
+      "editA11y": "Editar {{name}}",
+      "discardA11y": "Descartar {{name}}",
+      "discard": "Descartar"
+    }
+  },
   "recurring": {
-    "empty": "Nenhuma transação recorrente.",
+    "empty": "Nenhuma recorrente ainda. Toque em \"Nova recorrente\" para cadastrar seu salário ou uma conta fixa.",
     "new": "Nova recorrente",
+    "intro": "Salário, aluguel, assinaturas e outros valores fixos: cadastre uma vez e o app lança a transação sozinho todo mês.",
     "edit": "Editar recorrente",
     "ruleFixedDay": "todo dia {{day}}",
     "ruleBusinessDay": "{{day}}º dia útil",

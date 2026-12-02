@@ -34,7 +34,7 @@
         {
           "photosPermission": "O Family Vault usa suas fotos para ler contas a pagar que você escolher.",
           "cameraPermission": "O Family Vault usa a câmera para fotografar contas a pagar.",
-          "microphonePermission": false
+          "microphonePermission": "O Family Vault usa o microfone para ouvir o lançamento que você falar."
         }
       ],
       "expo-web-browser",
@@ -64,7 +64,14 @@
           "iosUrlScheme": "com.googleusercontent.apps.49875816357-6lcglijrs3nrmsft63dkma3n4trbtpb6"
         }
       ],
-      "expo-localization"
+      "expo-localization",
+      [
+        "expo-speech-recognition",
+        {
+          "microphonePermission": "O Family Vault usa o microfone para ouvir o lançamento que você falar.",
+          "speechRecognitionPermission": "O Family Vault usa o reconhecimento de voz para transformar sua fala em lançamentos."
+        }
+      ]
     ]
   }
 }

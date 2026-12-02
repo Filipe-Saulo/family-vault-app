@@ -15,6 +15,7 @@ import { useUpdateRecurringTransaction } from '@/services/recurring-transaction/
 import { useCreateTransaction } from '@/services/transaction/create-transaction-service';
 import { useUpdateTransaction } from '@/services/transaction/update-transaction-service';
 import { useTransactionTypes } from '@/services/transaction-type/list-transaction-types-service';
+import type { TransactionFormPrefill } from '@/services/assistant/voice-item';
 import { useAuthStore } from '@/store/authStore';
 import type { RecurringTransaction } from '@/types/entities/recurring-transaction';
 import type { Transaction } from '@/types/entities/transaction';
@@ -24,9 +25,17 @@ import { TransactionForm } from '../components/TransactionForm';
 interface TransactionFormContainerProps {
   transaction?: Transaction;
   recurringTransaction?: RecurringTransaction;
+  startRepeating?: boolean;
+  // Values from the voice entry (editing a card): fills a new entry, never an edit.
+  prefill?: TransactionFormPrefill;
 }
 
-export function TransactionFormContainer({ transaction, recurringTransaction }: TransactionFormContainerProps) {
+export function TransactionFormContainer({
+  transaction,
+  recurringTransaction,
+  startRepeating = false,
+  prefill,
+}: TransactionFormContainerProps) {
   const navigation = useNavigation();
   const queryClient = useQueryClient();
   const userId = useAuthStore((state) => state.userId);
@@ -50,7 +59,7 @@ export function TransactionFormContainer({ transaction, recurringTransaction }: 
 
   const mode = recurringTransaction ? 'edit-recurring' : transaction ? 'edit' : 'create';
   // Once the user types the day, the default (day of the chosen date) stops overwriting it.
-  const dayValueTouched = useRef(Boolean(recurringTransaction));
+  const dayValueTouched = useRef(Boolean(recurringTransaction) || Boolean(prefill?.dayValue));
 
   const {
     control,
@@ -60,14 +69,19 @@ export function TransactionFormContainer({ transaction, recurringTransaction }: 
   } = useForm<TransactionFormSchema>({
     resolver: zodResolver(transactionFormSchema),
     defaultValues: {
-      categoryId: (transaction ?? recurringTransaction)?.category.categoryId,
-      transactionTypeId: (transaction ?? recurringTransaction)?.transactionType.transactionTypeId,
-      description: (transaction ?? recurringTransaction)?.description ?? '',
-      amount: (transaction ?? recurringTransaction)?.amount,
-      transactionDate: transaction?.transactionDate.slice(0, 10) ?? recurringTransaction?.startDate.slice(0, 10) ?? '',
-      repeatMonthly: Boolean(recurringTransaction),
-      dayRule: recurringTransaction?.dayRule ?? 'FixedDay',
-      dayValue: recurringTransaction?.dayValue,
+      categoryId: (transaction ?? recurringTransaction)?.category.categoryId ?? prefill?.categoryId,
+      transactionTypeId:
+        (transaction ?? recurringTransaction)?.transactionType.transactionTypeId ?? prefill?.transactionTypeId,
+      description: (transaction ?? recurringTransaction)?.description ?? prefill?.description ?? '',
+      amount: (transaction ?? recurringTransaction)?.amount ?? prefill?.amount,
+      transactionDate:
+        transaction?.transactionDate.slice(0, 10) ??
+        recurringTransaction?.startDate.slice(0, 10) ??
+        prefill?.transactionDate ??
+        '',
+      repeatMonthly: Boolean(recurringTransaction) || (!transaction && startRepeating),
+      dayRule: recurringTransaction?.dayRule ?? prefill?.dayRule ?? 'FixedDay',
+      dayValue: recurringTransaction?.dayValue ?? prefill?.dayValue,
       endDate: recurringTransaction?.endDate?.slice(0, 10) ?? undefined,
     },
   });

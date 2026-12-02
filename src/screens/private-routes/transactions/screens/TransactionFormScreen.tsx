@@ -13,11 +13,28 @@ export function TransactionFormScreen() {
   const route = useRoute<RouteProp<TransactionsStackRoutes, 'transactionForm'>>();
   const transaction = route.params?.transaction;
   const recurringTransaction = route.params?.recurringTransaction;
+  const startRepeating = route.params?.repeatMonthly ?? false;
+  const prefill = route.params?.prefill;
 
   return (
     <SafeAreaView className="flex-1 bg-background px-4 pt-4">
-      <ScreenHeader title={recurringTransaction ? t('recurring.edit') : transaction ? t('transactions.edit') : t('transactions.new')} />
-      <TransactionFormContainer transaction={transaction} recurringTransaction={recurringTransaction} />
+      <ScreenHeader
+        title={
+          recurringTransaction
+            ? t('recurring.edit')
+            : transaction
+              ? t('transactions.edit')
+              : startRepeating
+                ? t('recurring.new')
+                : t('transactions.new')
+        }
+      />
+      <TransactionFormContainer
+        transaction={transaction}
+        recurringTransaction={recurringTransaction}
+        startRepeating={startRepeating}
+        prefill={prefill}
+      />
     </SafeAreaView>
   );
 }

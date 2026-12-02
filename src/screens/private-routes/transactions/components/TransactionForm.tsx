@@ -169,15 +169,20 @@ export function TransactionForm({
       </View>
 
       {mode === 'create' && (
-        <View className="flex-row items-center justify-between">
-          <Label nativeID="transaction-repeat-label">{t('transactions.repeatMonthly')}</Label>
-          <Controller
-            control={control}
-            name="repeatMonthly"
-            render={({ field: { value, onChange } }) => (
-              <Switch checked={value} onCheckedChange={onChange} aria-labelledby="transaction-repeat-label" />
-            )}
-          />
+        <View className="gap-1">
+          <View className="flex-row items-center justify-between">
+            <Label nativeID="transaction-repeat-label">{t('transactions.repeatMonthly')}</Label>
+            <Controller
+              control={control}
+              name="repeatMonthly"
+              render={({ field: { value, onChange } }) => (
+                <Switch checked={value} onCheckedChange={onChange} aria-labelledby="transaction-repeat-label" />
+              )}
+            />
+          </View>
+          <Text variant="muted" className="text-xs">
+            {t('transactions.repeatMonthlyHint')}
+          </Text>
         </View>
       )}
 

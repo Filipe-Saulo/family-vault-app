@@ -287,6 +287,7 @@
     "tabTransactions": "Transactions",
     "tabRecurring": "Recurring",
     "repeatMonthly": "Repeat every month",
+    "repeatMonthlyHint": "For salary, rent, subscriptions: the app adds it by itself every month.",
     "recurringBadge": "Recurring",
     "deleteConfirm": "Are you sure you want to delete \"{{name}}\"? This action cannot be undone."
   },
@@ -412,9 +413,46 @@
     "1": "Expense",
     "2": "Income"
   },
+  "voice": {
+    "start": "Speak an entry",
+    "stop": "Stop listening",
+    "listening": "Listening...",
+    "hint": "Say, for example: \"spent 50 at the market yesterday\".",
+    "interpreting": "Understanding what you said...",
+    "nothingHeard": "I heard nothing. Tap the microphone and speak again.",
+    "nothingUnderstood": "I could not build any entry from that. Try again or use the form.",
+    "openForm": "Open form",
+    "dismiss": "Dismiss notice",
+    "recurringBadge": "Recurring",
+    "newCategory": "New category: {{name}}",
+    "noCategory": "No category",
+    "convertedFrom": "≈ converted from {{amount}}",
+    "startsOn": "from {{date}}",
+    "errors": {
+      "permission": "No permission to use the microphone. Allow it in the device settings or use the form.",
+      "recognitionUnavailable": "This device has no speech recognition available. Use the form.",
+      "recognitionFailed": "Speech recognition failed. Try again.",
+      "limit": "You have used today's 30 speeches. Try again tomorrow or use the form.",
+      "unavailable": "The voice assistant is unavailable right now. Try again shortly or use the form.",
+      "saveFailed": "Could not save.",
+      "needCategory": "Pick a category in Edit to save."
+    },
+    "review": {
+      "title": "Review entries",
+      "intro": "Check each card and save only what is right.",
+      "unrecognized": "I did not understand this part: \"{{text}}\"",
+      "saved": "Saved",
+      "empty": "No entries to review.",
+      "saveA11y": "Save {{name}}",
+      "editA11y": "Edit {{name}}",
+      "discardA11y": "Discard {{name}}",
+      "discard": "Discard"
+    }
+  },
   "recurring": {
-    "empty": "No recurring transactions.",
+    "empty": "No recurring transactions yet. Tap \"New recurring\" to add your salary or a fixed bill.",
     "new": "New recurring",
+    "intro": "Salary, rent, subscriptions and other fixed amounts: add them once and the app creates the transaction every month.",
     "edit": "Edit recurring",
     "ruleFixedDay": "every month on day {{day}}",
     "ruleBusinessDay": "business day #{{day}}",
