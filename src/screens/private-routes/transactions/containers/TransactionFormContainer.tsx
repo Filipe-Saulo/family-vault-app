@@ -1,27 +1,32 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useNavigation } from '@react-navigation/native';
 import { useQueryClient } from '@tanstack/react-query';
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 
+import { dayOfDate } from '@/schemas/services/transaction/recurring-transaction-request-schema';
 import {
-  createTransactionRequestSchema,
-  type CreateTransactionRequestSchema,
-} from '@/schemas/services/transaction/create-transaction-request-schema';
+  transactionFormSchema,
+  type TransactionFormSchema,
+} from '@/schemas/services/transaction/transaction-form-schema';
 import { useCategoriesLookup } from '@/services/category/lookup-categories-service';
+import { useCreateRecurringTransaction } from '@/services/recurring-transaction/create-recurring-transaction-service';
+import { useUpdateRecurringTransaction } from '@/services/recurring-transaction/update-recurring-transaction-service';
 import { useCreateTransaction } from '@/services/transaction/create-transaction-service';
 import { useUpdateTransaction } from '@/services/transaction/update-transaction-service';
 import { useTransactionTypes } from '@/services/transaction-type/list-transaction-types-service';
 import { useAuthStore } from '@/store/authStore';
+import type { RecurringTransaction } from '@/types/entities/recurring-transaction';
 import type { Transaction } from '@/types/entities/transaction';
 
 import { TransactionForm } from '../components/TransactionForm';
 
 interface TransactionFormContainerProps {
   transaction?: Transaction;
+  recurringTransaction?: RecurringTransaction;
 }
 
-export function TransactionFormContainer({ transaction }: TransactionFormContainerProps) {
+export function TransactionFormContainer({ transaction, recurringTransaction }: TransactionFormContainerProps) {
   const navigation = useNavigation();
   const queryClient = useQueryClient();
   const userId = useAuthStore((state) => state.userId);
@@ -32,20 +37,38 @@ export function TransactionFormContainer({ transaction }: TransactionFormContain
 
   const { mutate: createTransaction, isPending: isCreating, error: createError } = useCreateTransaction();
   const { mutate: updateTransaction, isPending: isUpdating, error: updateError } = useUpdateTransaction();
+  const {
+    mutate: createRecurring,
+    isPending: isCreatingRecurring,
+    error: createRecurringError,
+  } = useCreateRecurringTransaction();
+  const {
+    mutate: updateRecurring,
+    isPending: isUpdatingRecurring,
+    error: updateRecurringError,
+  } = useUpdateRecurringTransaction();
+
+  const mode = recurringTransaction ? 'edit-recurring' : transaction ? 'edit' : 'create';
+  // Once the user types the day, the default (day of the chosen date) stops overwriting it.
+  const dayValueTouched = useRef(Boolean(recurringTransaction));
 
   const {
     control,
     handleSubmit,
     setValue,
     formState: { errors },
-  } = useForm<CreateTransactionRequestSchema>({
-    resolver: zodResolver(createTransactionRequestSchema),
+  } = useForm<TransactionFormSchema>({
+    resolver: zodResolver(transactionFormSchema),
     defaultValues: {
-      categoryId: transaction?.category.categoryId,
-      transactionTypeId: transaction?.transactionType.transactionTypeId,
-      description: transaction?.description ?? '',
-      amount: transaction?.amount,
-      transactionDate: transaction?.transactionDate.slice(0, 10) ?? '',
+      categoryId: (transaction ?? recurringTransaction)?.category.categoryId,
+      transactionTypeId: (transaction ?? recurringTransaction)?.transactionType.transactionTypeId,
+      description: (transaction ?? recurringTransaction)?.description ?? '',
+      amount: (transaction ?? recurringTransaction)?.amount,
+      transactionDate: transaction?.transactionDate.slice(0, 10) ?? recurringTransaction?.startDate.slice(0, 10) ?? '',
+      repeatMonthly: Boolean(recurringTransaction),
+      dayRule: recurringTransaction?.dayRule ?? 'FixedDay',
+      dayValue: recurringTransaction?.dayValue,
+      endDate: recurringTransaction?.endDate?.slice(0, 10) ?? undefined,
     },
   });
 
@@ -53,6 +76,8 @@ export function TransactionFormContainer({ transaction }: TransactionFormContain
   const transactionTypeId = useWatch({ control, name: 'transactionTypeId' });
   const amount = useWatch({ control, name: 'amount' });
   const transactionDate = useWatch({ control, name: 'transactionDate' });
+  const repeatMonthly = useWatch({ control, name: 'repeatMonthly' });
+  const dayRule = useWatch({ control, name: 'dayRule' });
 
   const canSubmit = Boolean(categoryId) && Boolean(transactionTypeId) && Boolean(amount) && Boolean(transactionDate);
 
@@ -77,14 +102,49 @@ export function TransactionFormContainer({ transaction }: TransactionFormContain
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [categoryId, categories.length, transactionTypes]);
 
+  // Repeating on a fixed day defaults to the day of the chosen date, until the user types another.
+  useEffect(() => {
+    if (mode !== 'create' || !repeatMonthly || dayRule !== 'FixedDay' || dayValueTouched.current) return;
+    setValue('dayValue', dayOfDate(transactionDate));
+  }, [mode, repeatMonthly, dayRule, transactionDate, setValue]);
+
+  const handleDayRuleChange = (nextRule: 'FixedDay' | 'BusinessDay') => {
+    if (nextRule === dayRule) return;
+    dayValueTouched.current = false;
+    setValue('dayRule', nextRule);
+    setValue('dayValue', nextRule === 'FixedDay' ? dayOfDate(transactionDate) : undefined);
+  };
+
   const onSubmit = handleSubmit((values) => {
     const onSuccess = () => {
+      // A new recurrence makes the API post the first occurrence, so the transaction lists change too.
+      queryClient.invalidateQueries({ queryKey: ['recurringTransactions'] });
       queryClient.invalidateQueries({ queryKey: ['transactions'] });
       queryClient.invalidateQueries({ queryKey: ['dashboardSummary'] });
       navigation.goBack();
     };
 
-    if (transaction) {
+    if (recurringTransaction || (!transaction && values.repeatMonthly)) {
+      const payload = {
+        categoryId: values.categoryId,
+        transactionTypeId: values.transactionTypeId,
+        description: values.description,
+        amount: values.amount,
+        dayRule: values.dayRule,
+        dayValue: values.dayValue as number,
+        startDate: values.transactionDate,
+        endDate: values.endDate || undefined,
+      };
+      if (recurringTransaction) {
+        updateRecurring(
+          { recurringTransactionId: recurringTransaction.recurringTransactionId, payload },
+          { onSuccess }
+        );
+      } else {
+        // Only the recurrence is created: the API generates the occurrence, never a loose transaction too.
+        createRecurring({ ...payload, userId: userId ?? undefined }, { onSuccess });
+      }
+    } else if (transaction) {
       updateTransaction(
         {
           transactionId: transaction.transactionId,
@@ -99,7 +159,17 @@ export function TransactionFormContainer({ transaction }: TransactionFormContain
         { onSuccess }
       );
     } else {
-      createTransaction({ ...values, userId: userId ?? undefined }, { onSuccess });
+      createTransaction(
+        {
+          userId: userId ?? undefined,
+          categoryId: values.categoryId,
+          transactionTypeId: values.transactionTypeId,
+          description: values.description,
+          amount: values.amount,
+          transactionDate: values.transactionDate,
+        },
+        { onSuccess }
+      );
     }
   });
 
@@ -108,14 +178,20 @@ export function TransactionFormContainer({ transaction }: TransactionFormContain
       control={control}
       errors={errors}
       onSubmit={onSubmit}
-      isSubmitting={isCreating || isUpdating}
+      isSubmitting={isCreating || isUpdating || isCreatingRecurring || isUpdatingRecurring}
       canSubmit={canSubmit}
       categories={categories}
       transactionTypeOptions={transactionTypeOptions}
       hasCategorySelected={Boolean(categoryId)}
-      mode={transaction ? 'edit' : 'create'}
-      apiError={createError ?? updateError}
-      currency={transaction?.currency}
+      mode={mode}
+      repeatMonthly={repeatMonthly}
+      dayRule={dayRule}
+      onDayRuleChange={handleDayRuleChange}
+      onDayValueTouched={() => {
+        dayValueTouched.current = true;
+      }}
+      apiError={createError ?? updateError ?? createRecurringError ?? updateRecurringError}
+      currency={(transaction ?? recurringTransaction)?.currency}
     />
   );
 }

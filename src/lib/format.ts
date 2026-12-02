@@ -1,4 +1,4 @@
-import { getLocale } from '@/i18n';
+import { getLocale, t } from '@/i18n';
 
 export const DEFAULT_CURRENCY = 'BRL';
 
@@ -35,4 +35,9 @@ export function parseCurrencyInput(text: string, currency: string | null | undef
 // "R$ 0,00" / "¥0": the empty-field hint of a currency field.
 export function currencyPlaceholder(currency: string | null | undefined = DEFAULT_CURRENCY): string {
   return formatCurrency(0, currency);
+}
+
+// "todo dia 5" / "5º dia útil" (every month on day 5 / 5th business day), in the current language.
+export function formatDayRule(dayRule: 'FixedDay' | 'BusinessDay', dayValue: number): string {
+  return t(dayRule === 'FixedDay' ? 'recurring.ruleFixedDay' : 'recurring.ruleBusinessDay', { day: dayValue });
 }

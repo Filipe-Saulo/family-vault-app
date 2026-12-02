@@ -12,11 +12,12 @@ export function TransactionFormScreen() {
   const { t } = useTranslation();
   const route = useRoute<RouteProp<TransactionsStackRoutes, 'transactionForm'>>();
   const transaction = route.params?.transaction;
+  const recurringTransaction = route.params?.recurringTransaction;
 
   return (
     <SafeAreaView className="flex-1 bg-background px-4 pt-4">
-      <ScreenHeader title={transaction ? t('transactions.edit') : t('transactions.new')} />
-      <TransactionFormContainer transaction={transaction} />
+      <ScreenHeader title={recurringTransaction ? t('recurring.edit') : transaction ? t('transactions.edit') : t('transactions.new')} />
+      <TransactionFormContainer transaction={transaction} recurringTransaction={recurringTransaction} />
     </SafeAreaView>
   );
 }

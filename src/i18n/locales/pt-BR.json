@@ -127,7 +127,11 @@
     "tokenNameRequired": "Dê um nome ao token.",
     "nameTooLong": "Nome muito longo.",
     "typeRequired": "Selecione um tipo.",
-    "dateRequired": "Data é obrigatória."
+    "dateRequired": "Data é obrigatória.",
+    "dayRequired": "Informe o dia.",
+    "dayFixedRange": "O dia deve ser de 1 a 31.",
+    "dayBusinessRange": "O dia útil deve ser de 1 a 20.",
+    "endBeforeStart": "O fim não pode ser antes do início."
   },
   "common": {
     "email": "E-mail",
@@ -280,6 +284,10 @@
     "deleteA11y": "Excluir transação {{name}}",
     "empty": "Nenhuma transação encontrada.",
     "deleteTitle": "Excluir transação",
+    "tabTransactions": "Transações",
+    "tabRecurring": "Recorrentes",
+    "repeatMonthly": "Repetir todo mês",
+    "recurringBadge": "Recorrente",
     "deleteConfirm": "Tem certeza que deseja excluir \"{{name}}\"? Essa ação não pode ser desfeita."
   },
   "profile": {
@@ -403,5 +411,40 @@
   "kind": {
     "1": "Despesa",
     "2": "Receita"
+  },
+  "recurring": {
+    "empty": "Nenhuma transação recorrente.",
+    "new": "Nova recorrente",
+    "edit": "Editar recorrente",
+    "ruleFixedDay": "todo dia {{day}}",
+    "ruleBusinessDay": "{{day}}º dia útil",
+    "next": "Próxima: {{date}}",
+    "noNext": "Sem próxima data",
+    "until": "Até {{date}}",
+    "status": {
+      "Active": "Ativa",
+      "Paused": "Pausada",
+      "Ended": "Encerrada"
+    },
+    "pausedReason": {
+      "CategoryUnavailable": "Pausada: a categoria foi apagada ou não serve mais para esse tipo."
+    },
+    "rule": "Repetição",
+    "fixedDay": "Dia fixo",
+    "businessDay": "Dia útil",
+    "dayOfMonth": "Dia do mês",
+    "businessDayNumber": "Número do dia útil (1 a 20)",
+    "shortMonthHint": "Em meses mais curtos, vale o último dia.",
+    "startDate": "Início",
+    "endDate": "Fim (opcional)",
+    "noEnd": "Sem fim",
+    "pause": "Pausar",
+    "resume": "Retomar",
+    "pauseA11y": "Pausar {{name}}",
+    "resumeA11y": "Retomar {{name}}",
+    "editA11y": "Editar recorrente {{name}}",
+    "deleteA11y": "Excluir recorrente {{name}}",
+    "deleteTitle": "Excluir recorrente",
+    "deleteConfirm": "Excluir \"{{name}}\"? O que já foi lançado continua."
   }
 }

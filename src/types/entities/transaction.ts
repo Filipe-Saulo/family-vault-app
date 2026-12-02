@@ -24,4 +24,6 @@ export interface Transaction {
   currency?: string;
   originalAmount?: number | null;
   originalCurrency?: string | null;
+  // Set when the monthly recurrence generated it (shows the "Recorrente" badge); null/missing otherwise.
+  recurringTransactionId?: number | null;
 }

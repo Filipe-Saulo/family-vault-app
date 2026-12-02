@@ -31,7 +31,14 @@ const TransactionRow = memo(function TransactionRow({
     <Card>
       <CardContent className="flex-row items-center justify-between gap-3">
         <View className="flex-1 gap-1">
-          <Text className="font-medium">{transaction.description}</Text>
+          <View className="flex-row flex-wrap items-center gap-2">
+            <Text className="font-medium">{transaction.description}</Text>
+            {transaction.recurringTransactionId ? (
+              <View className="bg-secondary rounded-full px-2 py-0.5">
+                <Text className="text-secondary-foreground text-xs">{t('transactions.recurringBadge')}</Text>
+              </View>
+            ) : null}
+          </View>
           <Text variant="muted" className="text-xs">
             {transaction.category.description} · {t(`kind.${transaction.transactionType.code}`, { defaultValue: transaction.transactionType.name })}
           </Text>
