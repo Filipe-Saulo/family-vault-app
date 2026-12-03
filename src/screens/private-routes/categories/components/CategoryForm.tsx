@@ -67,7 +67,14 @@ export function CategoryForm({
             const selected = categoryPurposes.find((p) => p.categoryPurposeId === value);
             return (
               <Select
-                value={selected ? { value: String(selected.categoryPurposeId), label: selected.name } : undefined}
+                value={
+                  selected
+                    ? {
+                        value: String(selected.categoryPurposeId),
+                        label: t(`kind.${selected.code}`, { defaultValue: selected.name }),
+                      }
+                    : undefined
+                }
                 onValueChange={(option) => onChange(option ? Number(option.value) : undefined)}>
                 <SelectTrigger>
                   <SelectValue placeholder={t('common.select')} />

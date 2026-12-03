@@ -105,7 +105,14 @@ export function TransactionForm({
             const selected = transactionTypeOptions.find((t) => t.transactionTypeId === value);
             return (
               <Select
-                value={selected ? { value: String(selected.transactionTypeId), label: selected.name } : undefined}
+                value={
+                  selected
+                    ? {
+                        value: String(selected.transactionTypeId),
+                        label: t(`kind.${selected.code}`, { defaultValue: selected.name }),
+                      }
+                    : undefined
+                }
                 onValueChange={(option) => onChange(option ? Number(option.value) : undefined)}>
                 <SelectTrigger>
                   <SelectValue
