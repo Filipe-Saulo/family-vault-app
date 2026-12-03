@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { t as translate } from '@/i18n';
 
 import { ErrorState } from '@/components/ErrorState';
+import { TourTarget } from '@/components/tour/TourTarget';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Text } from '@/components/ui/text';
@@ -44,6 +45,8 @@ interface ChargeRowProps {
   onApprove: (charge: Charge) => void;
   isApproving: boolean;
   approveErrorMessage: string | null;
+  /** The first card's actions are the tour's "Aprovar" step. */
+  isTourTarget: boolean;
 }
 
 const ChargeRow = memo(function ChargeRow({
@@ -55,6 +58,7 @@ const ChargeRow = memo(function ChargeRow({
   onApprove,
   isApproving,
   approveErrorMessage,
+  isTourTarget,
 }: ChargeRowProps) {
   const { t } = useTranslation();
   const title = charge.description ?? charge.issuer ?? t('charges.noDescription');
@@ -106,7 +110,7 @@ const ChargeRow = memo(function ChargeRow({
           </View>
         )}
         {approveErrorMessage && <Text className="text-xs text-error">{approveErrorMessage}</Text>}
-        <View className="flex-row gap-2">
+        <TourTarget id="billsApprove" enabled={isTourTarget} className="flex-row gap-2">
           {canApprove && (
             <Button
               className="flex-1"
@@ -128,7 +132,7 @@ const ChargeRow = memo(function ChargeRow({
             onPress={() => onReview(charge)}>
             <Text>{t('charges.review')}</Text>
           </Button>
-        </View>
+        </TourTarget>
       </CardContent>
     </Card>
   );
@@ -178,7 +182,7 @@ export function ChargeList({
 }: ChargeListProps) {
   const { t } = useTranslation();
   const renderItem = useCallback(
-    ({ item }: { item: Charge }) => (
+    ({ item, index }: { item: Charge; index: number }) => (
       <ChargeRow
         charge={item}
         onReview={onReview}
@@ -194,6 +198,7 @@ export function ChargeList({
         onApprove={onApprove}
         isApproving={approvingChargeIds.has(item.chargeId)}
         approveErrorMessage={approveErrors.get(item.chargeId) ?? null}
+        isTourTarget={index === 0}
       />
     ),
     [onReview, expenseCategoryNames, onApprove, approvingChargeIds, approveErrors]

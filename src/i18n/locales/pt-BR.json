@@ -168,26 +168,57 @@
     "searchPlaceholder": "Buscar por nome ou DDI",
     "brazil": "Brasil"
   },
-  "tutorial": {
+  "tour": {
     "skip": "Pular",
     "next": "Próximo",
-    "start": "Começar",
-    "step": "Passo {{current}} de {{total}}",
+    "finish": "Concluir",
+    "start": "Começar o tour",
+    "counter": "{{current}} de {{total}}",
     "welcome": {
       "title": "Bem-vindo ao Family Vault",
-      "description": "O Family Vault junta suas receitas e despesas num lugar só."
+      "description": "Suas receitas, despesas e contas num lugar só. Em menos de um minuto, mostramos onde fica cada coisa."
     },
-    "bills": {
-      "title": "Contas a pagar",
-      "description": "Conecte o Gmail ou envie a foto ou o PDF do boleto. A IA lê o valor, o vencimento e a linha digitável."
-    },
-    "review": {
-      "title": "Revisar ou aprovar",
-      "description": "Confira o que a IA leu. Com a categoria sugerida, \"Aprovar\" cria a despesa num toque."
-    },
-    "control": {
-      "title": "Seu dinheiro sob controle",
-      "description": "Organize tudo em categorias e descubra no Início para onde vai cada centavo."
+    "steps": {
+      "homePeriod": {
+        "title": "Período",
+        "description": "Toque para escolher o mês ou um intervalo de datas. O painel inteiro acompanha."
+      },
+      "homeDashboard": {
+        "title": "Seu painel",
+        "description": "Receitas, despesas e saldo do período, e quanto foi para cada categoria."
+      },
+      "txVoice": {
+        "title": "Cadastro por voz",
+        "description": "Toque no microfone e fale, por exemplo: \"gastei 50 reais no mercado\". Você confere antes de salvar."
+      },
+      "txNew": {
+        "title": "Nova transação",
+        "description": "Cadastre uma receita ou despesa à mão."
+      },
+      "txRecurring": {
+        "title": "Recorrentes",
+        "description": "Salário, aluguel, assinaturas: cadastre uma vez e o app lança a transação sozinho todo mês."
+      },
+      "billsImport": {
+        "title": "Contas a pagar",
+        "description": "Conecte o Gmail ou envie a foto ou o PDF do boleto. A IA lê o valor, o vencimento e a linha digitável."
+      },
+      "billsApprove": {
+        "title": "Aprovar ou revisar",
+        "description": "Com a categoria sugerida, \"Aprovar\" cria a despesa num toque. Em \"Revisar\", você confere e corrige antes."
+      },
+      "categoriesNew": {
+        "title": "Categorias",
+        "description": "Crie as suas categorias para organizar receitas e despesas do seu jeito."
+      },
+      "profileCurrency": {
+        "title": "Moeda",
+        "description": "A moeda dos seus novos lançamentos. Valores em outra moeda aparecem convertidos no painel."
+      },
+      "profileTutorial": {
+        "title": "Rever o tour",
+        "description": "Quer ver este tour de novo? É só tocar aqui."
+      }
     }
   },
   "login": {

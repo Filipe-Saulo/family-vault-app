@@ -5,6 +5,7 @@ import { View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 
+import { TourTarget } from '@/components/tour/TourTarget';
 import { Button } from '@/components/ui/button';
 import { Text } from '@/components/ui/text';
 import type { TransactionsStackRoutes } from '@/navigation/private-routes/transactions-stack/transactionsRoutes';
@@ -27,10 +28,14 @@ export function TransactionsScreen() {
       <View className="mb-4 flex-row items-center justify-between">
         <Text variant="h2">{t('transactions.title')}</Text>
         <View className="flex-row items-center gap-2">
-          <VoiceEntryButton status={voice.status} onPress={voice.toggle} />
-          <Button size="sm" onPress={openForm}>
-            <Text>{view === 'recurring' ? t('recurring.new') : t('transactions.new')}</Text>
-          </Button>
+          <TourTarget id="txVoice">
+            <VoiceEntryButton status={voice.status} onPress={voice.toggle} />
+          </TourTarget>
+          <TourTarget id="txNew">
+            <Button size="sm" onPress={openForm}>
+              <Text>{view === 'recurring' ? t('recurring.new') : t('transactions.new')}</Text>
+            </Button>
+          </TourTarget>
         </View>
       </View>
       <VoiceEntryPanel
@@ -47,7 +52,7 @@ export function TransactionsScreen() {
         onOpenForm={voice.openForm}
         onDismiss={voice.dismissNotice}
       />
-      <View className="mb-4 flex-row gap-2">
+      <TourTarget id="txRecurring" className="mb-4 flex-row gap-2">
         <Button
           className="flex-1"
           variant={view === 'transactions' ? 'default' : 'outline'}
@@ -60,7 +65,7 @@ export function TransactionsScreen() {
           onPress={() => setView('recurring')}>
           <Text>{t('transactions.tabRecurring')}</Text>
         </Button>
-      </View>
+      </TourTarget>
       {view === 'recurring' && (
         <Text variant="muted" className="mb-3 text-sm">
           {t('recurring.intro')}

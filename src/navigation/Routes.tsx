@@ -5,6 +5,7 @@ import { useAppColorScheme } from '@/lib/react-native-reusables/use-app-color-sc
 import { NAV_THEME } from '@/lib/react-native-reusables/theme';
 import { useAuthStore } from '@/store/authStore';
 
+import { navigationRef } from './navigationRef';
 import { PrivateGate } from './private-routes/PrivateGate';
 import { PublicStack } from './public-routes/PublicStack';
 
@@ -23,7 +24,7 @@ export function Routes() {
   }
 
   return (
-    <NavigationContainer theme={colorScheme === 'dark' ? NAV_THEME.dark : NAV_THEME.light}>
+    <NavigationContainer ref={navigationRef} theme={colorScheme === 'dark' ? NAV_THEME.dark : NAV_THEME.light}>
       {token ? <PrivateGate /> : <PublicStack />}
     </NavigationContainer>
   );
