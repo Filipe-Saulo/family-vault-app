@@ -1,5 +1,6 @@
 import type { RouteProp } from '@react-navigation/native';
 import { useRoute } from '@react-navigation/native';
+import { KeyboardAvoidingView, ScrollView } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 
@@ -29,12 +30,20 @@ export function TransactionFormScreen() {
                 : t('transactions.new')
         }
       />
-      <TransactionFormContainer
-        transaction={transaction}
-        recurringTransaction={recurringTransaction}
-        startRepeating={startRepeating}
-        prefill={prefill}
-      />
+      <KeyboardAvoidingView
+        className="flex-1"
+        // Android draws edge-to-edge, so the window no longer shrinks for the keyboard: pad, and scroll so the
+        // monthly-repeat fields and the submit button stay reachable.
+        behavior="padding">
+        <ScrollView contentContainerClassName="pb-8" keyboardShouldPersistTaps="handled">
+          <TransactionFormContainer
+            transaction={transaction}
+            recurringTransaction={recurringTransaction}
+            startRepeating={startRepeating}
+            prefill={prefill}
+          />
+        </ScrollView>
+      </KeyboardAvoidingView>
     </SafeAreaView>
   );
 }
