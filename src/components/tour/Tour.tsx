@@ -163,8 +163,9 @@ function BalloonStep({ step, index, onNext, onSkip }: BalloonStepProps) {
           <View style={[styles.dim, { top: hole.top, left: 0, width: Math.max(hole.left, 0), height: hole.height }]} />
           <View style={[styles.dim, { top: hole.top, left: hole.left + hole.width, right: 0, height: hole.height }]} />
           <View pointerEvents="none" className="absolute rounded-lg border-2 border-primary" style={hole} />
-          {/* The lit element shows through but doesn't take touches during the tour. */}
-          <View style={[styles.blocker, hole]} />
+          {/* The lit element shows through but doesn't take touches during the tour. A transparent View is flattened
+              away by the new architecture (and lets touches through), so it is kept and takes the touch itself. */}
+          <View collapsable={false} onStartShouldSetResponder={() => true} style={[styles.blocker, hole]} />
         </>
       ) : (
         <View style={[StyleSheet.absoluteFill, styles.dimFill]} />
