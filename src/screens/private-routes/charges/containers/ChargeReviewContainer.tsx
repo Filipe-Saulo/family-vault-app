@@ -76,6 +76,15 @@ export function ChargeReviewContainer({ charge }: ChargeReviewContainerProps) {
     },
   });
 
+  // Declared before the pre-select effect below: on React Native, useWatch subscribes in a plain effect (its layout
+  // effect falls back to useEffect off the web), and effects run in order.
+  // With the categories already cached, a setValue that runs first is missed, and Confirm stays disabled while the
+  // field shows the suggested category.
+  const [description, amount, dueDate, categoryId, newCategoryName] = useWatch({
+    control,
+    name: ['description', 'amount', 'dueDate', 'categoryId', 'newCategoryName'],
+  });
+
   // Pre-select the suggested category only once it shows up among the expense categories, so the form never
   // submits a category the user cannot see.
   useEffect(() => {
@@ -88,11 +97,6 @@ export function ChargeReviewContainer({ charge }: ChargeReviewContainerProps) {
       setValue('categoryId', suggested);
     }
   }, [categories, charge.suggestedCategoryId, getValues, setValue]);
-
-  const [description, amount, dueDate, categoryId, newCategoryName] = useWatch({
-    control,
-    name: ['description', 'amount', 'dueDate', 'categoryId', 'newCategoryName'],
-  });
   const hasVisibleCategory =
     categoryId != null ? categories.some((category) => category.categoryId === categoryId) : Boolean(newCategoryName);
 
