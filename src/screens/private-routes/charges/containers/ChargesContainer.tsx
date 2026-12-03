@@ -5,6 +5,7 @@ import { useCallback, useMemo, useRef, useState } from 'react';
 import { View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
+import { TourTarget } from '@/components/tour/TourTarget';
 import { Button } from '@/components/ui/button';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import {
@@ -252,48 +253,50 @@ export function ChargesContainer() {
   // list a strip of the screen.
   const header = (
     <View>
-      <GmailPanel
-        status={gmail.status.data}
-        isStatusLoading={gmail.status.isLoading}
-        statusErrorMessage={gmail.status.isError && !gmail.status.data ? gmail.status.error.message : null}
-        onRetryStatus={() => gmail.status.refetch()}
-        onConnect={gmail.connect}
-        isConnecting={gmail.isConnecting}
-        connectErrorMessage={gmail.connectErrorMessage}
-        onStartScan={gmail.startScan}
-        isStartingScan={gmail.isStartingScan}
-        startScanErrorMessage={gmail.startScanErrorMessage}
-        scan={gmail.scan?.data}
-        isTrackingScan={gmail.scan !== null}
-        isScanning={gmail.isScanning}
-        scanTimedOut={gmail.scanTimedOut}
-        initialScanTimedOut={gmail.initialScanTimedOut}
-        scanErrorMessage={gmail.scan?.isError ? gmail.scan.error.message : null}
-        onRetryScan={() => gmail.scan?.refetch()}
-        onClearScan={gmail.clearScan}
-        onDisconnect={() => gmail.setIsDisconnectOpen(true)}
-        showIgnoredSenders={gmail.showIgnoredSenders}
-        onToggleIgnoredSenders={gmail.toggleIgnoredSenders}
-        ignoredSenders={gmail.ignoredSenders.data}
-        isIgnoredSendersLoading={gmail.ignoredSenders.isLoading}
-        ignoredSendersErrorMessage={gmail.ignoredSenders.isError ? gmail.ignoredSenders.error.message : null}
-        onRetryIgnoredSenders={() => gmail.ignoredSenders.refetch()}
-        onRemoveIgnoredSender={gmail.removeIgnoredSender}
-        removingIgnoredSenderId={gmail.removingIgnoredSenderId}
-        removeIgnoredSenderErrorMessage={gmail.removeIgnoredSenderErrorMessage}
-      />
-      <ChargeUploadPanel
-        onPick={upload.start}
-        onClear={upload.clear}
-        onReview={handleReview}
-        onRetryStatus={upload.retryStatus}
-        isUploading={upload.isUploading}
-        errorMessage={upload.errorMessage}
-        isTracking={upload.documentId !== null}
-        status={upload.status}
-        statusErrorMessage={upload.statusErrorMessage}
-        timedOut={upload.timedOut}
-      />
+      <TourTarget id="billsImport">
+        <GmailPanel
+          status={gmail.status.data}
+          isStatusLoading={gmail.status.isLoading}
+          statusErrorMessage={gmail.status.isError && !gmail.status.data ? gmail.status.error.message : null}
+          onRetryStatus={() => gmail.status.refetch()}
+          onConnect={gmail.connect}
+          isConnecting={gmail.isConnecting}
+          connectErrorMessage={gmail.connectErrorMessage}
+          onStartScan={gmail.startScan}
+          isStartingScan={gmail.isStartingScan}
+          startScanErrorMessage={gmail.startScanErrorMessage}
+          scan={gmail.scan?.data}
+          isTrackingScan={gmail.scan !== null}
+          isScanning={gmail.isScanning}
+          scanTimedOut={gmail.scanTimedOut}
+          initialScanTimedOut={gmail.initialScanTimedOut}
+          scanErrorMessage={gmail.scan?.isError ? gmail.scan.error.message : null}
+          onRetryScan={() => gmail.scan?.refetch()}
+          onClearScan={gmail.clearScan}
+          onDisconnect={() => gmail.setIsDisconnectOpen(true)}
+          showIgnoredSenders={gmail.showIgnoredSenders}
+          onToggleIgnoredSenders={gmail.toggleIgnoredSenders}
+          ignoredSenders={gmail.ignoredSenders.data}
+          isIgnoredSendersLoading={gmail.ignoredSenders.isLoading}
+          ignoredSendersErrorMessage={gmail.ignoredSenders.isError ? gmail.ignoredSenders.error.message : null}
+          onRetryIgnoredSenders={() => gmail.ignoredSenders.refetch()}
+          onRemoveIgnoredSender={gmail.removeIgnoredSender}
+          removingIgnoredSenderId={gmail.removingIgnoredSenderId}
+          removeIgnoredSenderErrorMessage={gmail.removeIgnoredSenderErrorMessage}
+        />
+        <ChargeUploadPanel
+          onPick={upload.start}
+          onClear={upload.clear}
+          onReview={handleReview}
+          onRetryStatus={upload.retryStatus}
+          isUploading={upload.isUploading}
+          errorMessage={upload.errorMessage}
+          isTracking={upload.documentId !== null}
+          status={upload.status}
+          statusErrorMessage={upload.statusErrorMessage}
+          timedOut={upload.timedOut}
+        />
+      </TourTarget>
 
       {notice && (
         <View className="mb-4 flex-row items-center gap-2">

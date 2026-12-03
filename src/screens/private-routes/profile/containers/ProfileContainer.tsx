@@ -3,6 +3,7 @@ import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
+import { TourTarget } from '@/components/tour/TourTarget';
 import { Button } from '@/components/ui/button';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { Text } from '@/components/ui/text';
@@ -57,15 +58,19 @@ export function ProfileContainer() {
         <Text>{t('profile.mcpTokens')}</Text>
       </Button>
 
-      <Button variant="outline" onPress={openTutorial}>
-        <Text>{t('profile.viewTutorial')}</Text>
-      </Button>
+      <TourTarget id="profileTutorial">
+        <Button variant="outline" onPress={openTutorial}>
+          <Text>{t('profile.viewTutorial')}</Text>
+        </Button>
+      </TourTarget>
 
       <ThemeToggle />
 
       <LanguageToggle />
 
-      <CurrencySelector />
+      <TourTarget id="profileCurrency">
+        <CurrencySelector />
+      </TourTarget>
 
       <ConfirmDialog
         trigger={

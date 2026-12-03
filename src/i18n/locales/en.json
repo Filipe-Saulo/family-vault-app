@@ -168,26 +168,57 @@
     "searchPlaceholder": "Search by name or dial code",
     "brazil": "Brazil"
   },
-  "tutorial": {
+  "tour": {
     "skip": "Skip",
     "next": "Next",
-    "start": "Get started",
-    "step": "Step {{current}} of {{total}}",
+    "finish": "Done",
+    "start": "Start the tour",
+    "counter": "{{current}} of {{total}}",
     "welcome": {
       "title": "Welcome to Family Vault",
-      "description": "Family Vault brings your income and expenses together in one place."
+      "description": "Your income, expenses and bills in one place. In under a minute, we'll show you where everything is."
     },
-    "bills": {
-      "title": "Bills to pay",
-      "description": "Connect Gmail or upload a photo or PDF of the bill. AI reads the amount, the due date and the payment code."
-    },
-    "review": {
-      "title": "Review or approve",
-      "description": "Check what the AI read. With the suggested category, \"Approve\" creates the expense in one tap."
-    },
-    "control": {
-      "title": "Your money under control",
-      "description": "Organize everything into categories and see on Home where every cent goes."
+    "steps": {
+      "homePeriod": {
+        "title": "Period",
+        "description": "Tap to pick the month or a date range. The whole dashboard follows."
+      },
+      "homeDashboard": {
+        "title": "Your dashboard",
+        "description": "Income, expenses and balance for the period, and how much went to each category."
+      },
+      "txVoice": {
+        "title": "Add by voice",
+        "description": "Tap the microphone and speak, for example: \"I spent 50 dollars at the grocery store\". You check it before saving."
+      },
+      "txNew": {
+        "title": "New transaction",
+        "description": "Add income or an expense by hand."
+      },
+      "txRecurring": {
+        "title": "Recurring",
+        "description": "Salary, rent, subscriptions: add them once and the app records the transaction every month on its own."
+      },
+      "billsImport": {
+        "title": "Bills to pay",
+        "description": "Connect Gmail or send a photo or PDF of the bill. The AI reads the amount, the due date and the payment code."
+      },
+      "billsApprove": {
+        "title": "Approve or review",
+        "description": "With the suggested category, \"Approve\" creates the expense in one tap. In \"Review\", you check and fix it first."
+      },
+      "categoriesNew": {
+        "title": "Categories",
+        "description": "Create your own categories to organize income and expenses your way."
+      },
+      "profileCurrency": {
+        "title": "Currency",
+        "description": "The currency of your new entries. Amounts in another currency show converted on the dashboard."
+      },
+      "profileTutorial": {
+        "title": "See the tour again",
+        "description": "Want to see this tour again? Just tap here."
+      }
     }
   },
   "login": {

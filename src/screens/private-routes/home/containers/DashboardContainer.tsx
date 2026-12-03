@@ -1,5 +1,6 @@
 import { Dialog } from '@/components/ui/dialog';
 import { ErrorState } from '@/components/ErrorState';
+import { TourTarget } from '@/components/tour/TourTarget';
 import { formatDateOnlyBR, getMonthRange } from '@/lib/month-range';
 import { useDashboardSummary } from '@/services/dashboard/get-dashboard-summary-service';
 import { useState } from 'react';
@@ -56,7 +57,9 @@ export function DashboardContainer() {
 
   return (
     <View className="gap-4">
-      <DashboardFilterButton label={range.label} onPress={openDialog} />
+      <TourTarget id="homePeriod">
+        <DashboardFilterButton label={range.label} onPress={openDialog} />
+      </TourTarget>
 
       <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
         <DashboardFilterDialog
@@ -80,7 +83,7 @@ export function DashboardContainer() {
           <ActivityIndicator />
         </View>
       ) : (
-        <>
+        <TourTarget id="homeDashboard" className="gap-4">
           <DashboardSummaryCards
             totalIncome={data.totalIncome}
             totalExpense={data.totalExpense}
@@ -93,7 +96,7 @@ export function DashboardContainer() {
             currency={data.currency}
             approximate={data.approximate}
           />
-        </>
+        </TourTarget>
       )}
     </View>
   );

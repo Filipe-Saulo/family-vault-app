@@ -1,6 +1,9 @@
 import { Ionicons } from '@expo/vector-icons';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
+import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
+
+import { useTutorialStore } from '@/store/tutorialStore';
 
 import { CategoriesStack } from './categories-stack/CategoriesStack';
 import { ChargesStack } from './charges-stack/ChargesStack';
@@ -13,6 +16,14 @@ const Tab = createBottomTabNavigator<PrivateRoutes>();
 
 export function PrivateTabs() {
   const { t } = useTranslation();
+  const setTabsMounted = useTutorialStore((state) => state.setTabsMounted);
+
+  // The tour points at elements inside the tabs, so it waits for them.
+  useEffect(() => {
+    setTabsMounted(true);
+    return () => setTabsMounted(false);
+  }, [setTabsMounted]);
+
   return (
     <Tab.Navigator screenOptions={{ headerShown: false }}>
       <Tab.Screen
