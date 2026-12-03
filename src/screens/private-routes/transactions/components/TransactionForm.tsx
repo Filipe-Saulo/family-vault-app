@@ -1,4 +1,4 @@
-import { Controller, type Control, type FieldErrors } from 'react-hook-form';
+import { Controller, useWatch, type Control, type FieldErrors } from 'react-hook-form';
 import { View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
@@ -15,6 +15,7 @@ import {
 } from '@/components/ui/select';
 import { Switch } from '@/components/ui/switch';
 import { Text } from '@/components/ui/text';
+import { minRecurringStartDate } from '@/services/assistant/voice-item';
 import { currencyPlaceholder, formatCurrency, parseCurrencyInput } from '@/lib/format';
 import type { TransactionFormSchema } from '@/schemas/services/transaction/transaction-form-schema';
 import { useUserCurrency } from '@/services/user/use-user-currency';
@@ -62,6 +63,7 @@ export function TransactionForm({
   const userCurrency = useUserCurrency();
   const currency = transactionCurrency ?? userCurrency;
   const showRule = mode === 'edit-recurring' || (mode === 'create' && repeatMonthly);
+  const startDate = useWatch({ control, name: 'transactionDate' });
   return (
     <View className="gap-4">
       {apiError && <Text className="text-center text-sm text-error">{apiError.message}</Text>}
@@ -167,7 +169,19 @@ export function TransactionForm({
           control={control}
           name="transactionDate"
           render={({ field: { value, onChange, onBlur } }) => (
-            <DateField value={value} onChange={onChange} onBlur={onBlur} />
+            <DateField
+              value={value}
+              onChange={onChange}
+              onBlur={onBlur}
+              // Editing an older recurring keeps its current start selectable (the API only checks a changed start).
+              minimumDate={
+                showRule
+                  ? mode === 'edit-recurring' && value && value < minRecurringStartDate()
+                    ? value
+                    : minRecurringStartDate()
+                  : undefined
+              }
+            />
           )}
         />
         {errors.transactionDate && (
@@ -250,7 +264,13 @@ export function TransactionForm({
               name="endDate"
               render={({ field: { value, onChange, onBlur } }) => (
                 <View className="gap-2">
-                  <DateField value={value} onChange={onChange} onBlur={onBlur} placeholder={t('recurring.noEnd')} />
+                  <DateField
+                    value={value}
+                    onChange={onChange}
+                    onBlur={onBlur}
+                    placeholder={t('recurring.noEnd')}
+                    minimumDate={startDate || undefined}
+                  />
                   {value ? (
                     <Button variant="outline" size="sm" onPress={() => onChange(undefined)}>
                       <Text>{t('recurring.noEnd')}</Text>

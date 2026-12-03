@@ -14,6 +14,9 @@ interface DateFieldProps {
   onChange: (value: string) => void;
   onBlur?: () => void;
   placeholder?: string;
+  // ISO YYYY-MM-DD limits of the picker.
+  minimumDate?: string;
+  maximumDate?: string;
 }
 
 // Uses the Date object's local getters/setters (not toISOString, which is UTC
@@ -39,7 +42,9 @@ function formatDisplayDate(value?: string): string | undefined {
   return getLocale() === 'en-US' ? `${month}/${day}/${date.getFullYear()}` : `${day}/${month}/${date.getFullYear()}`;
 }
 
-function DateField({ value, onChange, onBlur, placeholder }: DateFieldProps) {
+function DateField({ value, onChange, onBlur, placeholder, minimumDate, maximumDate }: DateFieldProps) {
+  const minDate = minimumDate ? parseIsoDate(minimumDate) : undefined;
+  const maxDate = maximumDate ? parseIsoDate(maximumDate) : undefined;
   const { t } = useTranslation();
   const placeholderText = placeholder ?? t('dateField.placeholder');
   const [showIosPicker, setShowIosPicker] = React.useState(false);
@@ -49,6 +54,8 @@ function DateField({ value, onChange, onBlur, placeholder }: DateFieldProps) {
       DateTimePickerAndroid.open({
         value: parseIsoDate(value),
         mode: 'date',
+        minimumDate: minDate,
+        maximumDate: maxDate,
         onValueChange: (_event, selectedDate) => {
           if (selectedDate) onChange(toIsoDate(selectedDate));
           onBlur?.();
@@ -90,6 +97,8 @@ function DateField({ value, onChange, onBlur, placeholder }: DateFieldProps) {
           <DateTimePicker
             value={parseIsoDate(value)}
             mode="date"
+            minimumDate={minDate}
+            maximumDate={maxDate}
             display="inline"
             onValueChange={(_event, selectedDate) => {
               if (selectedDate) onChange(toIsoDate(selectedDate));

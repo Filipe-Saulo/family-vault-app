@@ -4,6 +4,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { DEFAULT_CURRENCY } from '@/lib/format';
 import type { TransactionsStackRoutes } from '@/navigation/private-routes/transactions-stack/transactionsRoutes';
 import {
   itemToCategoryPayload,
@@ -18,7 +19,7 @@ import { useCategoryPurposes } from '@/services/category-purpose/list-category-p
 import { useCreateRecurringTransaction } from '@/services/recurring-transaction/create-recurring-transaction-service';
 import { useCreateTransaction } from '@/services/transaction/create-transaction-service';
 import { useTransactionTypes } from '@/services/transaction-type/list-transaction-types-service';
-import { useUserCurrency } from '@/services/user/use-user-currency';
+import { useMe } from '@/services/user/get-me-service';
 import { useAuthStore } from '@/store/authStore';
 
 import { VoiceReviewList, type VoiceCard } from '../components/VoiceReviewList';
@@ -33,7 +34,11 @@ export function VoiceReviewContainer({ items, unrecognized }: VoiceReviewContain
   const navigation = useNavigation<NativeStackNavigationProp<TransactionsStackRoutes>>();
   const queryClient = useQueryClient();
   const userId = useAuthStore((state) => state.userId);
-  const currency = useUserCurrency();
+  // Frozen when the screen gets the currency: cards already saved must not change symbol if the user switches it later.
+  const { data: me } = useMe();
+  const [reviewCurrency, setReviewCurrency] = useState<string | undefined>(me?.currency || undefined);
+  if (!reviewCurrency && me?.currency) setReviewCurrency(me.currency);
+  const currency = reviewCurrency || DEFAULT_CURRENCY;
 
   const { data: categories } = useCategoriesLookup();
   const { data: purposes } = useCategoryPurposes(true);
@@ -43,7 +48,13 @@ export function VoiceReviewContainer({ items, unrecognized }: VoiceReviewContain
   const { mutateAsync: createRecurring } = useCreateRecurringTransaction();
 
   const [cards, setCards] = useState<VoiceCard[]>(() =>
-    items.map((item, index) => ({ key: index, item, status: 'pending' as const }))
+    items.map((item, index) => ({
+      key: index,
+      item,
+      status: 'pending' as const,
+      startDate: item.kind === 'Recurring' ? (item.startDate ?? undefined) : undefined,
+      endDate: item.kind === 'Recurring' ? (item.endDate ?? undefined) : undefined,
+    }))
   );
 
   // Synchronous guards: the button only disables after the 'saving' render, so a double tap would save twice.
@@ -76,7 +87,10 @@ export function VoiceReviewContainer({ items, unrecognized }: VoiceReviewContain
       }
 
       if (item.kind === 'Recurring') {
-        const payload = itemToRecurringPayload(item, categoryId, transactionTypes ?? [], userId);
+        const payload = itemToRecurringPayload(item, categoryId, transactionTypes ?? [], userId, {
+          startDate: card.startDate,
+          endDate: card.endDate,
+        });
         if (!payload) throw new Error(t('voice.errors.saveFailed'));
         await createRecurring(payload);
       } else {
@@ -103,7 +117,7 @@ export function VoiceReviewContainer({ items, unrecognized }: VoiceReviewContain
   const edit = (card: VoiceCard) => {
     navigation.navigate('transactionForm', {
       prefill: itemToFormPrefill(
-        card.item,
+        { ...card.item, startDate: card.startDate, endDate: card.endDate },
         transactionTypes ?? [],
         card.createdCategoryId ?? createdCategories.current.get(newCategoryKey(card.item))
       ),
@@ -121,6 +135,7 @@ export function VoiceReviewContainer({ items, unrecognized }: VoiceReviewContain
       onSave={save}
       onEdit={edit}
       onDiscard={(card) => removeCard(card.key)}
+      onChangeDates={(card, dates) => patchCard(card.key, dates)}
     />
   );
 }

@@ -23,6 +23,7 @@ export interface InterpretedItem {
   dayRule?: RecurringDayRule | null;
   dayValue?: number | null;
   startDate?: string | null;
+  endDate?: string | null;
 }
 
 // YYYY-MM-DD from the local date parts (the API counts the day, not the instant).
@@ -30,6 +31,12 @@ export function todayDateOnly(now: Date = new Date()): string {
   const month = String(now.getMonth() + 1).padStart(2, '0');
   const day = String(now.getDate()).padStart(2, '0');
   return `${now.getFullYear()}-${month}-${day}`;
+}
+
+// Oldest start the API accepts for a recurrence: today minus 12 months (the day is clamped to the shorter month).
+export function minRecurringStartDate(now: Date = new Date()): string {
+  const lastDay = new Date(now.getFullYear() - 1, now.getMonth() + 1, 0).getDate();
+  return todayDateOnly(new Date(now.getFullYear() - 1, now.getMonth(), Math.min(now.getDate(), lastDay)));
 }
 
 // Personal category to create for a "new category" proposal; the purpose is the one whose code matches the type.
@@ -69,10 +76,12 @@ export function itemToRecurringPayload(
   item: InterpretedItem,
   categoryId: number,
   types: TransactionType[],
-  userId?: string | null
+  userId?: string | null,
+  // The dates chosen on the card (they override the item's); no start date, no payload.
+  dates: { startDate?: string | null; endDate?: string | null } = { startDate: item.startDate, endDate: item.endDate }
 ): RecurringTransactionRequestSchema | undefined {
   const transactionTypeId = typeIdOf(item, types);
-  if (transactionTypeId === undefined || !item.dayRule || !item.dayValue) return undefined;
+  if (transactionTypeId === undefined || !item.dayRule || !item.dayValue || !dates.startDate) return undefined;
   return {
     userId: userId ?? undefined,
     categoryId,
@@ -81,7 +90,8 @@ export function itemToRecurringPayload(
     amount: item.amount,
     dayRule: item.dayRule,
     dayValue: item.dayValue,
-    startDate: item.startDate || todayDateOnly(),
+    startDate: dates.startDate,
+    ...(dates.endDate ? { endDate: dates.endDate } : {}),
   };
 }
 
@@ -92,6 +102,7 @@ export interface TransactionFormPrefill {
   description: string;
   amount: number;
   transactionDate: string;
+  endDate?: string;
   dayRule?: RecurringDayRule;
   dayValue?: number;
 }
@@ -106,7 +117,9 @@ export function itemToFormPrefill(
     transactionTypeId: typeIdOf(item, types),
     description: item.description,
     amount: item.amount,
-    transactionDate: (item.kind === 'Recurring' ? item.startDate : item.date) || todayDateOnly(),
+    transactionDate:
+      item.kind === 'Recurring' ? (item.startDate ?? '') : item.date || todayDateOnly(),
+    endDate: item.kind === 'Recurring' ? (item.endDate ?? undefined) : undefined,
     dayRule: item.kind === 'Recurring' ? (item.dayRule ?? undefined) : undefined,
     dayValue: item.kind === 'Recurring' ? (item.dayValue ?? undefined) : undefined,
   };
@@ -130,9 +143,13 @@ export function itemCardText(item: InterpretedItem, currency: string, categoryNa
     : categoryName || t('voice.noCategory');
   const when =
     item.kind === 'Recurring' && item.dayRule && item.dayValue
-      ? `${formatDayRule(item.dayRule, item.dayValue)} · ${t('voice.startsOn', {
-          date: formatDateOnlyBR(item.startDate || todayDateOnly()),
-        })}`
+      ? [
+          formatDayRule(item.dayRule, item.dayValue),
+          item.startDate ? t('voice.startsOn', { date: formatDateOnlyBR(item.startDate) }) : '',
+          item.endDate ? t('voice.endsOn', { date: formatDateOnlyBR(item.endDate) }) : '',
+        ]
+          .filter(Boolean)
+          .join(' · ')
       : formatDateOnlyBR(item.date || todayDateOnly());
 
   return {

@@ -464,6 +464,7 @@
     "noCategory": "Sem categoria",
     "convertedFrom": "≈ convertido de {{amount}}",
     "startsOn": "a partir de {{date}}",
+    "endsOn": "até {{date}}",
     "errors": {
       "permission": "Sem permissão para usar o microfone. Libere nas configurações do aparelho ou use o formulário.",
       "recognitionUnavailable": "Este aparelho não tem reconhecimento de voz disponível. Use o formulário.",
@@ -482,7 +483,11 @@
       "saveA11y": "Salvar {{name}}",
       "editA11y": "Editar {{name}}",
       "discardA11y": "Descartar {{name}}",
-      "discard": "Descartar"
+      "discard": "Descartar",
+      "since": "Desde",
+      "until": "Até (opcional)",
+      "noEnd": "Sem fim",
+      "needSince": "Escolha desde quando isso se repete"
     }
   },
   "recurring": {
@@ -523,5 +528,17 @@
   },
   "gate": {
     "slowServer": "O servidor está demorando para responder. Na primeira abertura do dia, isso pode levar até um minuto."
+  },
+  "errors": {
+    "timeout": "O servidor demorou para responder.",
+    "noConnection": "Sem conexão com o servidor.",
+    "server": "Erro no servidor. Tente novamente.",
+    "generic": "Não foi possível concluir a operação. Tente novamente.",
+    "unexpected": "Ocorreu um erro inesperado. Tente novamente.",
+    "loginFailed": "Não foi possível concluir o login. Tente novamente.",
+    "googleLoginFailed": "Não foi possível concluir o login com Google. Tente novamente.",
+    "googleNotConfigured": "Login com Google não configurado.",
+    "googleRateLimit": "Muitas tentativas de login com Google. Aguarde um minuto e tente de novo.",
+    "playServices": "O Google Play Services não está disponível neste aparelho."
   }
 }
