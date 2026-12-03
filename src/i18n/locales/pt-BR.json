@@ -397,6 +397,7 @@
     "accepted": "Senha enviada. A conta aparece em \"Para revisar\" assim que a leitura terminar."
   },
   "chargeReview": {
+    "issuer": "Emissor: {{issuer}}",
     "openOtherA11y": "Abrir a outra conta em revisão",
     "openOther": "Abrir a outra conta",
     "barcode": "Linha digitável",

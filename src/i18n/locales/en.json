@@ -397,6 +397,7 @@
     "accepted": "Password submitted. The bill shows up in \"To review\" as soon as it is read."
   },
   "chargeReview": {
+    "issuer": "Issuer: {{issuer}}",
     "openOtherA11y": "Open the other bill under review",
     "openOther": "Open the other bill",
     "barcode": "Payment code",
