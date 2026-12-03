@@ -8,6 +8,19 @@ import type { CategoryPurpose } from '@/types/entities/category-purpose';
 import type { RecurringDayRule } from '@/types/entities/recurring-transaction';
 import type { TransactionType } from '@/types/entities/transaction-type';
 
+// The recurrence the user already has that looks like the spoken one (null/absent when none).
+export interface ExistingRecurring {
+  recurringTransactionId: number;
+  description: string;
+  amount: number;
+  currency: string;
+  dayRule: RecurringDayRule;
+  dayValue: number;
+  startDate: string;
+  endDate?: string | null;
+  nextOccurrenceDate?: string | null;
+}
+
 // One proposal of POST /assistant/interpret (the API writes nothing; the user confirms each card).
 export interface InterpretedItem {
   kind: 'Transaction' | 'Recurring';
@@ -24,6 +37,7 @@ export interface InterpretedItem {
   dayValue?: number | null;
   startDate?: string | null;
   endDate?: string | null;
+  existingRecurring?: ExistingRecurring | null;
 }
 
 // YYYY-MM-DD from the local date parts (the API counts the day, not the instant).
@@ -93,6 +107,56 @@ export function itemToRecurringPayload(
     startDate: dates.startDate,
     ...(dates.endDate ? { endDate: dates.endDate } : {}),
   };
+}
+
+// The card offers "update the existing one" only for a Recurring with an existing match and an existing category.
+export function canReplaceExisting(item: InterpretedItem): boolean {
+  return item.kind === 'Recurring' && Boolean(item.existingRecurring) && !item.newCategoryName;
+}
+
+// Body of POST /recurring-transaction/{id}/replace; no date, no payload.
+export interface ReplaceRecurringPayload {
+  effectiveDate: string;
+  amount: number;
+  description?: string;
+  dayRule?: RecurringDayRule;
+  dayValue?: number;
+}
+
+export function itemToReplacePayload(
+  item: InterpretedItem,
+  effectiveDate?: string | null
+): ReplaceRecurringPayload | undefined {
+  if (!effectiveDate) return undefined;
+  return {
+    effectiveDate,
+    amount: item.amount,
+    ...(item.description ? { description: item.description } : {}),
+    ...(item.dayRule && item.dayValue ? { dayRule: item.dayRule, dayValue: item.dayValue } : {}),
+  };
+}
+
+// YYYY-MM-DD of the day before (local date parts, like todayDateOnly).
+export function previousDateOnly(dateOnly: string): string {
+  const [year, month, day] = dateOnly.slice(0, 10).split('-').map(Number);
+  return todayDateOnly(new Date(year, month - 1, day - 1));
+}
+
+// Explains what "update" does, by the chosen effective date.
+export function replaceExplanation(
+  existing: ExistingRecurring,
+  amount: number,
+  effectiveDate: string,
+  currency: string
+): string {
+  const value = formatCurrency(amount, currency);
+  return effectiveDate > existing.startDate.slice(0, 10)
+    ? t('voice.review.replaceEndsOld', {
+        end: formatDateOnlyBR(previousDateOnly(effectiveDate)),
+        date: formatDateOnlyBR(effectiveDate),
+        value,
+      })
+    : t('voice.review.replaceFixesOld', { name: existing.description, value });
 }
 
 // Values the new-transaction form opens with when the user edits a card (no category when it was a new one).

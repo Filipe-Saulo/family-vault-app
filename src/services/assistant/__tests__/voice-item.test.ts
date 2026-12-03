@@ -1,8 +1,12 @@
 import {
+  canReplaceExisting,
   itemCardText,
   itemToCategoryPayload,
   itemToFormPrefill,
   itemToRecurringPayload,
+  itemToReplacePayload,
+  previousDateOnly,
+  replaceExplanation,
   itemToTransactionPayload,
   minRecurringStartDate,
   todayDateOnly,
@@ -161,5 +165,46 @@ describe('itemCardText', () => {
     const open = itemCardText({ ...salary, startDate: null }, 'BRL').when;
     expect(open).not.toContain('2026');
     expect(itemCardText({ ...salary, endDate: '2027-01-05' }, 'BRL').when).toContain('05/01/2027');
+  });
+});
+
+describe('replace existing recurrence', () => {
+  const existing = {
+    recurringTransactionId: 4,
+    description: 'Salário',
+    amount: 4000,
+    currency: 'BRL',
+    dayRule: 'BusinessDay' as const,
+    dayValue: 5,
+    startDate: '2026-06-05',
+  };
+  const update: InterpretedItem = { ...salary, newCategoryName: null, categoryId: 3, existingRecurring: existing };
+
+  it('only offers the choice with an existing match and no new category', () => {
+    expect(canReplaceExisting(update)).toBe(true);
+    expect(canReplaceExisting({ ...update, existingRecurring: null })).toBe(false);
+    expect(canReplaceExisting({ ...update, newCategoryName: 'X' })).toBe(false);
+    expect(canReplaceExisting({ ...update, kind: 'Transaction' })).toBe(false);
+  });
+
+  it('builds the replace payload and needs a date', () => {
+    expect(itemToReplacePayload(update, '2026-12-01')).toEqual({
+      effectiveDate: '2026-12-01',
+      amount: 5000,
+      description: 'Salário',
+      dayRule: 'BusinessDay',
+      dayValue: 5,
+    });
+    expect(itemToReplacePayload(update, undefined)).toBeUndefined();
+  });
+
+  it('gets the eve across month and year limits', () => {
+    expect(previousDateOnly('2026-12-01')).toBe('2026-11-30');
+    expect(previousDateOnly('2027-01-01')).toBe('2026-12-31');
+  });
+
+  it('explains the end of the old one or the fix by the date', () => {
+    expect(replaceExplanation(existing, 5000, '2026-12-01', 'BRL')).toContain('30/11/2026');
+    expect(replaceExplanation(existing, 5000, '2026-06-05', 'BRL')).toContain('Salário');
   });
 });

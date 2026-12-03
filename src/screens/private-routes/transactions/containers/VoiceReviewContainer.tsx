@@ -7,9 +7,11 @@ import { useTranslation } from 'react-i18next';
 import { DEFAULT_CURRENCY } from '@/lib/format';
 import type { TransactionsStackRoutes } from '@/navigation/private-routes/transactions-stack/transactionsRoutes';
 import {
+  canReplaceExisting,
   itemToCategoryPayload,
   itemToFormPrefill,
   itemToRecurringPayload,
+  itemToReplacePayload,
   itemToTransactionPayload,
   type InterpretedItem,
 } from '@/services/assistant/voice-item';
@@ -17,6 +19,7 @@ import { useCategoriesLookup } from '@/services/category/lookup-categories-servi
 import { useCreateCategory } from '@/services/category/create-category-service';
 import { useCategoryPurposes } from '@/services/category-purpose/list-category-purposes-service';
 import { useCreateRecurringTransaction } from '@/services/recurring-transaction/create-recurring-transaction-service';
+import { useReplaceRecurringTransaction } from '@/services/recurring-transaction/replace-recurring-transaction-service';
 import { useCreateTransaction } from '@/services/transaction/create-transaction-service';
 import { useTransactionTypes } from '@/services/transaction-type/list-transaction-types-service';
 import { useMe } from '@/services/user/get-me-service';
@@ -46,6 +49,7 @@ export function VoiceReviewContainer({ items, unrecognized }: VoiceReviewContain
   const { mutateAsync: createCategory } = useCreateCategory();
   const { mutateAsync: createTransaction } = useCreateTransaction();
   const { mutateAsync: createRecurring } = useCreateRecurringTransaction();
+  const { mutateAsync: replaceRecurring } = useReplaceRecurringTransaction();
 
   const [cards, setCards] = useState<VoiceCard[]>(() =>
     items.map((item, index) => ({
@@ -54,6 +58,8 @@ export function VoiceReviewContainer({ items, unrecognized }: VoiceReviewContain
       status: 'pending' as const,
       startDate: item.kind === 'Recurring' ? (item.startDate ?? undefined) : undefined,
       endDate: item.kind === 'Recurring' ? (item.endDate ?? undefined) : undefined,
+      // Pre-filled with the spoken start; used only when the user picks "update".
+      effectiveDate: item.kind === 'Recurring' ? (item.startDate ?? undefined) : undefined,
     }))
   );
 
@@ -74,6 +80,24 @@ export function VoiceReviewContainer({ items, unrecognized }: VoiceReviewContain
     const { item } = card;
     patchCard(card.key, { status: 'saving', error: undefined });
     try {
+      if (card.mode === 'update' && canReplaceExisting(item) && item.existingRecurring) {
+        const payload = itemToReplacePayload(item, card.effectiveDate);
+        if (!payload) throw new Error(t('voice.errors.saveFailed'));
+        const result = await replaceRecurring({
+          recurringTransactionId: item.existingRecurring.recurringTransactionId,
+          payload,
+        });
+        queryClient.invalidateQueries({ queryKey: ['transactions'] });
+        queryClient.invalidateQueries({ queryKey: ['recurringTransactions'] });
+        queryClient.invalidateQueries({ queryKey: ['dashboardSummary'] });
+        patchCard(card.key, {
+          status: 'saved',
+          savedMessage: t(result.correctedCount === 1 ? 'voice.review.replacedOne' : 'voice.review.replacedOther', {
+            count: result.correctedCount,
+          }),
+        });
+        return;
+      }
       let categoryId =
         card.createdCategoryId ?? item.categoryId ?? createdCategories.current.get(newCategoryKey(item)) ?? undefined;
       if (!categoryId) {
@@ -136,6 +160,8 @@ export function VoiceReviewContainer({ items, unrecognized }: VoiceReviewContain
       onEdit={edit}
       onDiscard={(card) => removeCard(card.key)}
       onChangeDates={(card, dates) => patchCard(card.key, dates)}
+      onChangeMode={(card, mode) => patchCard(card.key, { mode, error: undefined })}
+      onChangeEffectiveDate={(card, effectiveDate) => patchCard(card.key, { effectiveDate })}
     />
   );
 }
