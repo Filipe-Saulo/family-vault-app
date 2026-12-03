@@ -528,5 +528,17 @@
   },
   "gate": {
     "slowServer": "The server is taking a while to answer. On the first open of the day, this can take up to a minute."
+  },
+  "errors": {
+    "timeout": "The server took too long to respond.",
+    "noConnection": "No connection to the server.",
+    "server": "Server error. Please try again.",
+    "generic": "Couldn't complete the operation. Please try again.",
+    "unexpected": "Something went wrong. Please try again.",
+    "loginFailed": "Couldn't sign in. Please try again.",
+    "googleLoginFailed": "Couldn't sign in with Google. Please try again.",
+    "googleNotConfigured": "Sign in with Google is not configured.",
+    "googleRateLimit": "Too many Google sign-in attempts. Wait a minute and try again.",
+    "playServices": "Google Play Services is not available on this device."
   }
 }
