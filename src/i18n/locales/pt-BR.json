@@ -490,7 +490,16 @@
       "since": "Desde",
       "until": "Até (opcional)",
       "noEnd": "Sem fim",
-      "needSince": "Escolha desde quando isso se repete"
+      "needSince": "Escolha desde quando isso se repete",
+      "existingWarning": "Você já tem '{{name}}', {{amount}}, {{rule}}",
+      "isOther": "É outra",
+      "isUpdate": "É atualização",
+      "effectiveFrom": "A partir de",
+      "needChoice": "Escolha se é outra recorrente ou uma atualização",
+      "replaceEndsOld": "A antiga termina em {{end}}; os meses lançados desde {{date}} passam para {{value}}",
+      "replaceFixesOld": "Os meses já lançados de '{{name}}' passam para {{value}}",
+      "replacedOne": "Recorrente atualizada; {{count}} mês corrigido",
+      "replacedOther": "Recorrente atualizada; {{count}} meses corrigidos"
     }
   },
   "recurring": {

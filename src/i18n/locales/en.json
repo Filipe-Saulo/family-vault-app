@@ -490,7 +490,16 @@
       "since": "Since",
       "until": "Until (optional)",
       "noEnd": "No end",
-      "needSince": "Choose since when this repeats"
+      "needSince": "Choose since when this repeats",
+      "existingWarning": "You already have '{{name}}', {{amount}}, {{rule}}",
+      "isOther": "It is another",
+      "isUpdate": "It is an update",
+      "effectiveFrom": "From",
+      "needChoice": "Choose whether this is another recurring or an update",
+      "replaceEndsOld": "The old one ends on {{end}}; months posted since {{date}} change to {{value}}",
+      "replaceFixesOld": "The months already posted for '{{name}}' change to {{value}}",
+      "replacedOne": "Recurring updated; {{count}} month corrected",
+      "replacedOther": "Recurring updated; {{count}} months corrected"
     }
   },
   "recurring": {

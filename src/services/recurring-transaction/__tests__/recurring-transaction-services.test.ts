@@ -4,6 +4,7 @@ import { api } from '@/api/api';
 import { createRecurringTransaction } from '../create-recurring-transaction-service';
 import { deleteRecurringTransaction } from '../delete-recurring-transaction-service';
 import { listRecurringTransactions } from '../list-recurring-transactions-service';
+import { replaceRecurringTransaction } from '../replace-recurring-transaction-service';
 import { setRecurringTransactionPaused } from '../set-recurring-transaction-paused-service';
 import { updateRecurringTransaction } from '../update-recurring-transaction-service';
 
@@ -69,5 +70,21 @@ describe('recurring transaction services', () => {
     mock.onPost('/recurring-transaction/9/pause').reply(409, { message: 'already paused' });
 
     await expect(setRecurringTransactionPaused(9, true)).rejects.toBeDefined();
+  });
+
+  it('POSTs the replace body and returns the result', async () => {
+    const result = { ended: null, current: { recurringTransactionId: 10 }, correctedCount: 2 };
+    mock.onPost('/recurring-transaction/9/replace').reply((config) => {
+      expect(JSON.parse(config.data)).toEqual({ effectiveDate: '2026-12-01', amount: 5000 });
+      return [200, { message: 'ok', data: result }];
+    });
+
+    await expect(replaceRecurringTransaction(9, { effectiveDate: '2026-12-01', amount: 5000 })).resolves.toEqual(result);
+  });
+
+  it('rejects when replace answers 409', async () => {
+    mock.onPost('/recurring-transaction/9/replace').reply(409, { message: 'conflict' });
+
+    await expect(replaceRecurringTransaction(9, { effectiveDate: '2026-12-01', amount: 5000 })).rejects.toBeDefined();
   });
 });
