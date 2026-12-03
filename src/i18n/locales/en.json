@@ -416,7 +416,11 @@
   "voice": {
     "start": "Speak an entry",
     "stop": "Stop listening",
-    "listening": "Listening...",
+    "listening": "Listening... tap Send when you are done.",
+    "chooseLanguage": "Tap a language to start speaking:",
+    "cancel": "Cancel",
+    "restart": "Start over",
+    "send": "Send",
     "hint": "Say, for example: \"spent 50 at the market yesterday\".",
     "interpreting": "Understanding what you said...",
     "nothingHeard": "I heard nothing. Tap the microphone and speak again.",

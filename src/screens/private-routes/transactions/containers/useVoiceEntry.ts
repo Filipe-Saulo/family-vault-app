@@ -1,14 +1,19 @@
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { getLocales } from 'expo-localization';
 import { ExpoSpeechRecognitionModule, useSpeechRecognitionEvent } from 'expo-speech-recognition';
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { getLocale } from '@/i18n';
+import { secureStorage } from '@/lib/mmkv/mmkv-instance';
 import type { TransactionsStackRoutes } from '@/navigation/private-routes/transactions-stack/transactionsRoutes';
+import { getLanguage } from '@/i18n';
 import { useInterpretSpeech } from '@/services/assistant/interpret-speech-service';
+import { ENGLISH, speechLanguages } from '@/services/assistant/speech-languages';
 
-export type VoiceStatus = 'idle' | 'listening' | 'interpreting';
+const LAST_LANGUAGE_KEY = 'voice.lastLanguage';
+
+export type VoiceStatus = 'idle' | 'choosing' | 'listening' | 'interpreting';
 
 // What the notice under the header says; offerForm adds the way out to the manual form.
 export interface VoiceNotice {
@@ -24,11 +29,24 @@ export function useVoiceEntry(openForm: () => void) {
   const { mutate: interpret, isPending: isInterpreting } = useInterpretSpeech();
 
   const [isListening, setIsListening] = useState(false);
+  const [isChoosing, setIsChoosing] = useState(false);
   const [transcript, setTranscript] = useState('');
   const [notice, setNotice] = useState<VoiceNotice | null>(null);
   // The recognizer reports "end" after an error too: the refs tell the two apart without a stale closure.
-  const transcriptRef = useRef('');
+  // committedRef holds the finished phrases, interimRef the one being spoken; stopRequestedRef says the person
+  // tapped to stop. Android ends recognition by itself on a pause: until the tap, the hook starts it again.
+  const committedRef = useRef('');
+  const interimRef = useRef('');
+  const stopRequestedRef = useRef(false);
+  // What to do when the recognizer ends after a Cancel or Start over tap instead of sending.
+  const afterAbortRef = useRef<'none' | 'cancel' | 'restart'>('none');
   const failedRef = useRef(false);
+  const langRef = useRef(ENGLISH);
+
+  const fullText = () => [committedRef.current, interimRef.current].filter(Boolean).join(' ').trim();
+
+  const listen = () =>
+    ExpoSpeechRecognitionModule.start({ lang: langRef.current, interimResults: true, continuous: true });
 
   const fail = (message: string, offerForm = false) => {
     failedRef.current = true;
@@ -36,9 +54,14 @@ export function useVoiceEntry(openForm: () => void) {
   };
 
   useSpeechRecognitionEvent('result', (event) => {
-    const text = event.results[0]?.transcript ?? '';
-    transcriptRef.current = text;
-    setTranscript(text);
+    const text = (event.results[0]?.transcript ?? '').trim();
+    if (event.isFinal) {
+      committedRef.current = [committedRef.current, text].filter(Boolean).join(' ');
+      interimRef.current = '';
+    } else {
+      interimRef.current = text;
+    }
+    setTranscript(fullText());
   });
 
   useSpeechRecognitionEvent('error', (event) => {
@@ -46,6 +69,9 @@ export function useVoiceEntry(openForm: () => void) {
       case 'aborted':
         return;
       case 'no-speech':
+      case 'speech-timeout':
+        // A pause to breathe: not an error while the person has not tapped to stop.
+        if (!stopRequestedRef.current) return;
         fail(t('voice.nothingHeard'));
         return;
       case 'not-allowed':
@@ -61,8 +87,30 @@ export function useVoiceEntry(openForm: () => void) {
   });
 
   useSpeechRecognitionEvent('end', () => {
+    const afterAbort = afterAbortRef.current;
+    afterAbortRef.current = 'none';
+    if (afterAbort === 'cancel') {
+      setIsListening(false);
+      return;
+    }
+    if (afterAbort === 'restart') {
+      committedRef.current = '';
+      interimRef.current = '';
+      setTranscript('');
+      listen();
+      return;
+    }
+    if (!stopRequestedRef.current && !failedRef.current) {
+      // Ended on a pause: keep what was said and listen again.
+      if (interimRef.current) {
+        committedRef.current = fullText();
+        interimRef.current = '';
+      }
+      listen();
+      return;
+    }
     setIsListening(false);
-    const text = transcriptRef.current.trim();
+    const text = fullText();
     if (failedRef.current) return;
     if (!text) {
       setNotice({ message: t('voice.nothingHeard'), offerForm: false });
@@ -80,8 +128,12 @@ export function useVoiceEntry(openForm: () => void) {
     });
   });
 
-  const start = async () => {
-    transcriptRef.current = '';
+  const start = async (lang: string) => {
+    setIsChoosing(false);
+    committedRef.current = '';
+    interimRef.current = '';
+    stopRequestedRef.current = false;
+    afterAbortRef.current = 'none';
     failedRef.current = false;
     setTranscript('');
     setNotice(null);
@@ -96,24 +148,64 @@ export function useVoiceEntry(openForm: () => void) {
       return;
     }
     setIsListening(true);
-    ExpoSpeechRecognitionModule.start({ lang: getLocale(), interimResults: true, continuous: false });
+    langRef.current = lang;
+    secureStorage.set(LAST_LANGUAGE_KEY, lang);
+    listen();
+  };
+
+  const abortWith = (next: 'cancel' | 'restart') => {
+    afterAbortRef.current = next;
+    ExpoSpeechRecognitionModule.abort();
+  };
+
+  const send = () => {
+    stopRequestedRef.current = true;
+    ExpoSpeechRecognitionModule.stop();
   };
 
   const toggle = () => {
     if (isInterpreting) return;
     if (isListening) {
-      ExpoSpeechRecognitionModule.stop();
+      send();
       return;
     }
-    void start();
+    const options = speechLanguages(
+      getLanguage(),
+      getLocales().map((locale) => locale.languageTag),
+    );
+    if (options.length === 1) {
+      void start(options[0].tag);
+      return;
+    }
+    setNotice(null);
+    setIsChoosing((choosing) => !choosing);
   };
 
-  const status: VoiceStatus = isInterpreting ? 'interpreting' : isListening ? 'listening' : 'idle';
+  const languages = speechLanguages(
+    getLanguage(),
+    getLocales().map((locale) => locale.languageTag),
+  );
+  const lastLanguage = secureStorage.getString(LAST_LANGUAGE_KEY) ?? languages[0].tag;
+
+  const status: VoiceStatus = isInterpreting
+    ? 'interpreting'
+    : isListening
+      ? 'listening'
+      : isChoosing
+        ? 'choosing'
+        : 'idle';
 
   return {
     status,
     transcript,
     notice,
+    languages,
+    lastLanguage,
+    startIn: (lang: string) => void start(lang),
+    cancelChoice: () => setIsChoosing(false),
+    send,
+    cancelListening: () => abortWith('cancel'),
+    restartListening: () => abortWith('restart'),
     toggle,
     dismissNotice: () => setNotice(null),
     openForm: () => {
