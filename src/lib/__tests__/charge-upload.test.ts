@@ -1,5 +1,6 @@
 import { MAX_UPLOAD_BYTES, prepareUploadFile } from '@/lib/charge-upload-file';
 import { resolveUploadStatus } from '@/lib/charge-upload-status';
+import type { UploadStatusResponse } from '@/schemas/services/charge/upload-status-response-schema';
 import type { Charge, ChargeFailure } from '@/types/entities/charge';
 
 function makeCharge(overrides: Partial<Charge>): Charge {
@@ -70,25 +71,71 @@ describe('prepareUploadFile', () => {
   });
 });
 
+function makeResponse(overrides: Partial<UploadStatusResponse>): UploadStatusResponse {
+  return {
+    documentId: 99,
+    source: 'Upload',
+    sender: null,
+    receivedAt: '2026-11-10T12:00:00',
+    state: 'Processing',
+    ...overrides,
+  };
+}
+
 describe('resolveUploadStatus', () => {
-  it('is processing while the document has neither a charge nor a failure', () => {
-    expect(resolveUploadStatus(99, [makeCharge({})], [makeFailure({})])).toEqual({ kind: 'processing' });
+  it('is processing while the document is processing', () => {
+    expect(resolveUploadStatus(makeResponse({}), null)).toEqual({ kind: 'processing' });
   });
 
-  it('is ready when a pending charge points to the document', () => {
+  it('is ready when the charge is pending review', () => {
     const charge = makeCharge({ documentId: 99 });
-    expect(resolveUploadStatus(99, [charge], [])).toEqual({ kind: 'ready', charge });
+    expect(resolveUploadStatus(makeResponse({ state: 'Charge', chargeId: 1 }), charge)).toEqual({
+      kind: 'ready',
+      charge,
+    });
   });
 
-  it('is already handled when the same file was confirmed before', () => {
+  it('is already handled when the charge was confirmed or dismissed', () => {
     const charge = makeCharge({ documentId: 99, status: 'Confirmed' });
-    expect(resolveUploadStatus(99, [charge], [])).toEqual({ kind: 'already-handled', charge });
+    expect(resolveUploadStatus(makeResponse({ state: 'Charge', chargeId: 1 }), charge)).toEqual({
+      kind: 'already-handled',
+      charge,
+    });
+  });
+
+  it('is not a charge', () => {
+    expect(resolveUploadStatus(makeResponse({ state: 'NotACharge' }), null)).toEqual({ kind: 'not-a-charge' });
+  });
+
+  it('is duplicate', () => {
+    expect(resolveUploadStatus(makeResponse({ state: 'Duplicate' }), null)).toEqual({ kind: 'duplicate' });
   });
 
   it('is failed with the reason from the API', () => {
-    expect(resolveUploadStatus(20, [], [makeFailure({})])).toEqual({
-      kind: 'failed',
-      reason: 'O PDF está protegido por senha.',
+    expect(
+      resolveUploadStatus(makeResponse({ state: 'Failed', failureReason: 'O PDF está corrompido.' }), null)
+    ).toEqual({ kind: 'failed', reason: 'O PDF está corrompido.' });
+  });
+
+  it('is password required with the failure built from the response', () => {
+    expect(
+      resolveUploadStatus(
+        makeResponse({
+          state: 'PasswordRequired',
+          sender: 'banco@exemplo.com',
+          failureReason: 'O PDF está protegido por senha.',
+          passwordAttemptsRemaining: 3,
+        }),
+        null
+      )
+    ).toEqual({
+      kind: 'password-required',
+      failure: makeFailure({
+        documentId: 99,
+        sender: 'banco@exemplo.com',
+        status: 'PasswordRequired',
+        passwordAttemptsRemaining: 3,
+      }),
     });
   });
 });

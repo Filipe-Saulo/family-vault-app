@@ -220,6 +220,16 @@ export function ChargesContainer() {
     [navigation]
   );
 
+  // The document leaves PasswordRequired once the password is sent: close the panel so it doesn't keep a stale state.
+  const { clear: clearUpload } = upload;
+  const handleUploadInformPassword = useCallback(
+    (failure: ChargeFailure) => {
+      clearUpload();
+      handleInformPassword(failure);
+    },
+    [clearUpload, handleInformPassword]
+  );
+
   const handleInformAmount = useCallback(
     (failure: ChargeFailure) => {
       navigation.navigate('chargeManual', { failure });
@@ -288,10 +298,12 @@ export function ChargesContainer() {
           onPick={upload.start}
           onClear={upload.clear}
           onReview={handleReview}
+          onInformPassword={handleUploadInformPassword}
           onRetryStatus={upload.retryStatus}
           isUploading={upload.isUploading}
           errorMessage={upload.errorMessage}
           isTracking={upload.documentId !== null}
+          source={upload.source}
           status={upload.status}
           statusErrorMessage={upload.statusErrorMessage}
           timedOut={upload.timedOut}

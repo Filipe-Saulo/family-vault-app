@@ -8,7 +8,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Icon } from '@/components/ui/icon';
 import { Text } from '@/components/ui/text';
 import type { UploadStatus } from '@/lib/charge-upload-status';
-import type { Charge } from '@/types/entities/charge';
+import type { Charge, ChargeFailure } from '@/types/entities/charge';
 
 import type { UploadSource } from '../containers/use-charge-upload';
 
@@ -16,10 +16,12 @@ interface ChargeUploadPanelProps {
   onPick: (source: UploadSource) => void;
   onClear: () => void;
   onReview: (charge: Charge) => void;
+  onInformPassword: (failure: ChargeFailure) => void;
   onRetryStatus: () => void;
   isUploading: boolean;
   errorMessage: string | null;
   isTracking: boolean;
+  source: UploadSource | null;
   status: UploadStatus | undefined;
   statusErrorMessage: string | null;
   timedOut: boolean;
@@ -29,9 +31,14 @@ function StatusMessage({
   status,
   statusErrorMessage,
   timedOut,
+  source,
   onReview,
+  onInformPassword,
   onRetryStatus,
-}: Pick<ChargeUploadPanelProps, 'status' | 'statusErrorMessage' | 'timedOut' | 'onReview' | 'onRetryStatus'>) {
+}: Pick<
+  ChargeUploadPanelProps,
+  'status' | 'statusErrorMessage' | 'timedOut' | 'source' | 'onReview' | 'onInformPassword' | 'onRetryStatus'
+>) {
   const { t } = useTranslation();
   if (status?.kind === 'ready') {
     return (
@@ -48,6 +55,27 @@ function StatusMessage({
       <Text className="text-sm">
         {status.charge.status === 'Confirmed' ? t('chargeUpload.alreadyConfirmed') : t('chargeUpload.alreadyDismissed')}
       </Text>
+    );
+  }
+  if (status?.kind === 'not-a-charge') {
+    return (
+      <Text className="text-sm">
+        {source === 'file' ? t('chargeUpload.notAChargeFile') : t('chargeUpload.notAChargePhoto')}
+      </Text>
+    );
+  }
+  if (status?.kind === 'duplicate') {
+    return <Text className="text-sm">{t('chargeUpload.duplicate')}</Text>;
+  }
+  if (status?.kind === 'password-required') {
+    const { failure } = status;
+    return (
+      <View className="gap-2">
+        <Text className="text-sm text-error">{failure.failureReason ?? t('chargeFailure.processFailed')}</Text>
+        <Button size="sm" onPress={() => onInformPassword(failure)}>
+          <Text>{t('chargeFailure.informPassword')}</Text>
+        </Button>
+      </View>
     );
   }
   if (status?.kind === 'failed') {
@@ -82,10 +110,12 @@ export function ChargeUploadPanel({
   onPick,
   onClear,
   onReview,
+  onInformPassword,
   onRetryStatus,
   isUploading,
   errorMessage,
   isTracking,
+  source,
   status,
   statusErrorMessage,
   timedOut,
@@ -142,7 +172,9 @@ export function ChargeUploadPanel({
             status={status}
             statusErrorMessage={statusErrorMessage}
             timedOut={timedOut}
+            source={source}
             onReview={onReview}
+            onInformPassword={onInformPassword}
             onRetryStatus={onRetryStatus}
           />
         )}
