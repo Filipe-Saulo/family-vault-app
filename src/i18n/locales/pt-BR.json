@@ -416,7 +416,11 @@
   "voice": {
     "start": "Falar um lançamento",
     "stop": "Parar de ouvir",
-    "listening": "Ouvindo...",
+    "listening": "Ouvindo... toque em Enviar quando terminar.",
+    "chooseLanguage": "Toque no idioma para começar a falar:",
+    "cancel": "Cancelar",
+    "restart": "Recomeçar",
+    "send": "Enviar",
     "hint": "Diga, por exemplo: \"gastei 50 no mercado ontem\".",
     "interpreting": "Entendendo o que você disse...",
     "nothingHeard": "Não ouvi nada. Toque no microfone e fale de novo.",

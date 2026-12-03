@@ -37,6 +37,13 @@ export function TransactionsScreen() {
         status={voice.status}
         transcript={voice.transcript}
         notice={voice.notice}
+        languages={voice.languages}
+        lastLanguage={voice.lastLanguage}
+        onChooseLanguage={voice.startIn}
+        onCancelChoice={voice.cancelChoice}
+        onSend={voice.send}
+        onCancelListening={voice.cancelListening}
+        onRestartListening={voice.restartListening}
         onOpenForm={voice.openForm}
         onDismiss={voice.dismissNotice}
       />
