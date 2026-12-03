@@ -464,6 +464,7 @@
     "noCategory": "Sem categoria",
     "convertedFrom": "≈ convertido de {{amount}}",
     "startsOn": "a partir de {{date}}",
+    "endsOn": "até {{date}}",
     "errors": {
       "permission": "Sem permissão para usar o microfone. Libere nas configurações do aparelho ou use o formulário.",
       "recognitionUnavailable": "Este aparelho não tem reconhecimento de voz disponível. Use o formulário.",
@@ -482,7 +483,11 @@
       "saveA11y": "Salvar {{name}}",
       "editA11y": "Editar {{name}}",
       "discardA11y": "Descartar {{name}}",
-      "discard": "Descartar"
+      "discard": "Descartar",
+      "since": "Desde",
+      "until": "Até (opcional)",
+      "noEnd": "Sem fim",
+      "needSince": "Escolha desde quando isso se repete"
     }
   },
   "recurring": {

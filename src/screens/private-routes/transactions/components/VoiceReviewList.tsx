@@ -3,8 +3,10 @@ import { useTranslation } from 'react-i18next';
 
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
+import { DateField } from '@/components/ui/date-field';
+import { Label } from '@/components/ui/label';
 import { Text } from '@/components/ui/text';
-import { itemCardText, type InterpretedItem } from '@/services/assistant/voice-item';
+import { itemCardText, minRecurringStartDate, type InterpretedItem } from '@/services/assistant/voice-item';
 import { PurposeCode } from '@/types/enums/purpose-code';
 
 export interface VoiceCard {
@@ -14,6 +16,9 @@ export interface VoiceCard {
   error?: string;
   // Category created on a first save attempt; reused if the transaction itself failed.
   createdCategoryId?: number;
+  // Recurring only: the dates the user confirms (start is required, end is optional).
+  startDate?: string;
+  endDate?: string;
 }
 
 interface VoiceReviewListProps {
@@ -24,6 +29,7 @@ interface VoiceReviewListProps {
   onSave: (card: VoiceCard) => void;
   onEdit: (card: VoiceCard) => void;
   onDiscard: (card: VoiceCard) => void;
+  onChangeDates: (card: VoiceCard, dates: { startDate?: string; endDate?: string }) => void;
 }
 
 export function VoiceReviewList({
@@ -34,6 +40,7 @@ export function VoiceReviewList({
   onSave,
   onEdit,
   onDiscard,
+  onChangeDates,
 }: VoiceReviewListProps) {
   const { t } = useTranslation();
 
@@ -51,10 +58,13 @@ export function VoiceReviewList({
       {cards.map((card) => {
         const { item } = card;
         const categoryId = card.createdCategoryId ?? item.categoryId;
-        const text = itemCardText(item, currency, categoryId ? categoryNameOf(categoryId) : undefined);
+        const text = itemCardText(
+          item.kind === 'Recurring' ? { ...item, startDate: card.startDate, endDate: card.endDate } : item,
+          currency, categoryId ? categoryNameOf(categoryId) : undefined);
         const isIncome = item.transactionTypeCode === PurposeCode.Income;
         const saved = card.status === 'saved';
         const saving = card.status === 'saving';
+        const needsSince = item.kind === 'Recurring' && !card.startDate;
 
         return (
           <Card key={card.key}>
@@ -84,6 +94,45 @@ export function VoiceReviewList({
                   ) : null}
                 </View>
               </View>
+              {item.kind === 'Recurring' && !saved ? (
+                <View className="gap-3">
+                  <View className="gap-1.5">
+                    <Label>{t('voice.review.since')}</Label>
+                    <DateField
+                      value={card.startDate}
+                      onChange={(startDate) =>
+                        onChangeDates(card, {
+                          startDate,
+                          endDate: card.endDate && card.endDate < startDate ? undefined : card.endDate,
+                        })
+                      }
+                      minimumDate={minRecurringStartDate()}
+                    />
+                    {needsSince ? (
+                      <Text className="text-sm text-error" accessibilityRole="alert">
+                        {t('voice.review.needSince')}
+                      </Text>
+                    ) : null}
+                  </View>
+                  <View className="gap-1.5">
+                    <Label>{t('voice.review.until')}</Label>
+                    <DateField
+                      value={card.endDate}
+                      onChange={(endDate) => onChangeDates(card, { startDate: card.startDate, endDate })}
+                      placeholder={t('voice.review.noEnd')}
+                      minimumDate={card.startDate}
+                    />
+                    {card.endDate ? (
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onPress={() => onChangeDates(card, { startDate: card.startDate, endDate: undefined })}>
+                        <Text>{t('voice.review.noEnd')}</Text>
+                      </Button>
+                    ) : null}
+                  </View>
+                </View>
+              ) : null}
               {card.error ? (
                 <Text className="text-sm text-error" accessibilityRole="alert">
                   {card.error}
@@ -113,7 +162,7 @@ export function VoiceReviewList({
                   </Button>
                   <Button
                     size="sm"
-                    disabled={saving}
+                    disabled={saving || needsSince}
                     accessibilityRole="button"
                     accessibilityLabel={t('voice.review.saveA11y', { name: item.description })}
                     onPress={() => onSave(card)}>

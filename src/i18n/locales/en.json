@@ -464,6 +464,7 @@
     "noCategory": "No category",
     "convertedFrom": "≈ converted from {{amount}}",
     "startsOn": "from {{date}}",
+    "endsOn": "until {{date}}",
     "errors": {
       "permission": "No permission to use the microphone. Allow it in the device settings or use the form.",
       "recognitionUnavailable": "This device has no speech recognition available. Use the form.",
@@ -482,7 +483,11 @@
       "saveA11y": "Save {{name}}",
       "editA11y": "Edit {{name}}",
       "discardA11y": "Discard {{name}}",
-      "discard": "Discard"
+      "discard": "Discard",
+      "since": "Since",
+      "until": "Until (optional)",
+      "noEnd": "No end",
+      "needSince": "Choose since when this repeats"
     }
   },
   "recurring": {

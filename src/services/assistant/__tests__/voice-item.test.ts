@@ -4,6 +4,7 @@ import {
   itemToFormPrefill,
   itemToRecurringPayload,
   itemToTransactionPayload,
+  minRecurringStartDate,
   todayDateOnly,
   type InterpretedItem,
 } from '../voice-item';
@@ -71,6 +72,18 @@ describe('itemToRecurringPayload', () => {
     });
   });
 
+  it('sends the dates chosen on the card and the end date only when there is one', () => {
+    const withEnd = itemToRecurringPayload(salary, 4, types, 'u1', { startDate: '2026-06-05', endDate: '2027-01-05' });
+    expect(withEnd?.startDate).toBe('2026-06-05');
+    expect(withEnd?.endDate).toBe('2027-01-05');
+    expect(itemToRecurringPayload(salary, 4, types, 'u1', { startDate: '2026-06-05' })).not.toHaveProperty('endDate');
+  });
+
+  it('has no payload without a start date (no default to today)', () => {
+    expect(itemToRecurringPayload({ ...salary, startDate: null }, 4, types)).toBeUndefined();
+    expect(itemToRecurringPayload(salary, 4, types, 'u1', { startDate: undefined })).toBeUndefined();
+  });
+
   it('needs the rule and the day', () => {
     expect(itemToRecurringPayload({ ...salary, dayValue: null }, 4, types)).toBeUndefined();
     expect(itemToRecurringPayload({ ...salary, dayRule: null }, 4, types)).toBeUndefined();
@@ -100,9 +113,23 @@ describe('itemToFormPrefill', () => {
       description: 'Salário',
       amount: 5000,
       transactionDate: '2026-12-05',
+      endDate: undefined,
       dayRule: 'BusinessDay',
       dayValue: 5,
     });
+  });
+
+  it('leaves the start empty without one and carries the end date', () => {
+    const prefill = itemToFormPrefill({ ...salary, startDate: null, endDate: '2027-01-05' }, types);
+    expect(prefill.transactionDate).toBe('');
+    expect(prefill.endDate).toBe('2027-01-05');
+  });
+});
+
+describe('minRecurringStartDate', () => {
+  it('is today minus 12 months, clamped to the shorter month', () => {
+    expect(minRecurringStartDate(new Date(2026, 11, 3))).toBe('2025-12-03');
+    expect(minRecurringStartDate(new Date(2028, 1, 29))).toBe('2027-02-28');
   });
 });
 
@@ -127,5 +154,12 @@ describe('itemCardText', () => {
     expect(text.category).toBe('Nova categoria: Salário');
     expect(text.when).toContain('5º dia útil');
     expect(itemCardText({ ...salary, dayRule: 'FixedDay', dayValue: 5 }, 'BRL').when).toContain('todo dia 5');
+  });
+
+  it('shows the start only when there is one, and the end when there is one', () => {
+    expect(itemCardText(salary, 'BRL').when).toContain('05/12/2026');
+    const open = itemCardText({ ...salary, startDate: null }, 'BRL').when;
+    expect(open).not.toContain('2026');
+    expect(itemCardText({ ...salary, endDate: '2027-01-05' }, 'BRL').when).toContain('05/01/2027');
   });
 });

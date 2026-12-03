@@ -82,7 +82,7 @@ export function TransactionFormContainer({
       repeatMonthly: Boolean(recurringTransaction) || (!transaction && startRepeating),
       dayRule: recurringTransaction?.dayRule ?? prefill?.dayRule ?? 'FixedDay',
       dayValue: recurringTransaction?.dayValue ?? prefill?.dayValue,
-      endDate: recurringTransaction?.endDate?.slice(0, 10) ?? undefined,
+      endDate: recurringTransaction?.endDate?.slice(0, 10) ?? prefill?.endDate,
     },
   });
 
