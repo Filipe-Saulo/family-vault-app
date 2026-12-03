@@ -519,5 +519,8 @@
     "deleteA11y": "Delete recurring {{name}}",
     "deleteTitle": "Delete recurring",
     "deleteConfirm": "Delete \"{{name}}\"? What was already posted stays."
+  },
+  "gate": {
+    "slowServer": "The server is taking a while to answer. On the first open of the day, this can take up to a minute."
   }
 }

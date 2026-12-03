@@ -519,5 +519,8 @@
     "deleteA11y": "Excluir recorrente {{name}}",
     "deleteTitle": "Excluir recorrente",
     "deleteConfirm": "Excluir \"{{name}}\"? O que já foi lançado continua."
+  },
+  "gate": {
+    "slowServer": "O servidor está demorando para responder. Na primeira abertura do dia, isso pode levar até um minuto."
   }
 }
