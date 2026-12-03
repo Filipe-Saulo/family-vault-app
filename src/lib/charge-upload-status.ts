@@ -1,26 +1,43 @@
 import { t } from '@/i18n';
+import type { UploadStatusResponse } from '@/schemas/services/charge/upload-status-response-schema';
 import type { Charge, ChargeFailure } from '@/types/entities/charge';
 
 export type UploadStatus =
   | { kind: 'processing' }
   | { kind: 'ready'; charge: Charge }
   | { kind: 'already-handled'; charge: Charge }
+  | { kind: 'not-a-charge' }
+  | { kind: 'duplicate' }
+  | { kind: 'password-required'; failure: ChargeFailure }
   | { kind: 'failed'; reason: string };
 
-// A document that is not a bill ends without a charge and without a failure: it stays "processing" here, and the
-// caller stops polling after a time limit.
-export function resolveUploadStatus(
-  documentId: number,
-  charges: Charge[],
-  failures: ChargeFailure[]
-): UploadStatus {
-  const charge = charges.find((item) => item.documentId === documentId);
-  if (charge) {
-    return charge.status === 'PendingReview' ? { kind: 'ready', charge } : { kind: 'already-handled', charge };
+// Maps the API's per-document state to what the panel shows. For a Charge state the caller fetches the charge
+// (GET /charge/{id}); without it the document is treated as still processing.
+export function resolveUploadStatus(response: UploadStatusResponse, charge: Charge | null): UploadStatus {
+  switch (response.state) {
+    case 'Charge':
+      if (!charge) return { kind: 'processing' };
+      return charge.status === 'PendingReview' ? { kind: 'ready', charge } : { kind: 'already-handled', charge };
+    case 'NotACharge':
+      return { kind: 'not-a-charge' };
+    case 'Duplicate':
+      return { kind: 'duplicate' };
+    case 'PasswordRequired':
+      return {
+        kind: 'password-required',
+        failure: {
+          documentId: response.documentId,
+          source: response.source,
+          sender: response.sender ?? null,
+          receivedAt: response.receivedAt,
+          failureReason: response.failureReason ?? null,
+          status: 'PasswordRequired',
+          passwordAttemptsRemaining: response.passwordAttemptsRemaining ?? null,
+        },
+      };
+    case 'Failed':
+      return { kind: 'failed', reason: response.failureReason ?? t('chargeFailure.processFailed') };
+    default:
+      return { kind: 'processing' };
   }
-  const failure = failures.find((item) => item.documentId === documentId);
-  if (failure) {
-    return { kind: 'failed', reason: failure.failureReason ?? t('chargeFailure.processFailed') };
-  }
-  return { kind: 'processing' };
 }

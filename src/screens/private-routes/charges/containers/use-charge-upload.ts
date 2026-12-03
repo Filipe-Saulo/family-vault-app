@@ -10,8 +10,8 @@ import { useUploadCharge } from '@/services/charge/upload-charge-service';
 
 export type UploadSource = 'file' | 'camera' | 'library';
 
-// After this, the panel stops polling and says the bill shows up in the list when it is ready (a document that is
-// not a bill never shows up, and without an AI key on the API the document waits indefinitely).
+// Safety net only: the API reports the document state, so polling normally ends well before this. If it is reached
+// (e.g. without an AI key on the API the document waits indefinitely), the panel stops polling.
 const POLL_LIMIT_MS = 2 * 60 * 1000;
 
 // JPEG at 0.7 keeps a phone photo well under the API's 10 MB limit.
@@ -54,6 +54,7 @@ export function useChargeUpload() {
   const [pickError, setPickError] = useState<string | null>(null);
   const [documentId, setDocumentId] = useState<number | null>(null);
   const [timedOut, setTimedOut] = useState(false);
+  const [source, setSource] = useState<UploadSource | null>(null);
 
   const { mutate: uploadFile, reset: resetUpload, isPending: isUploading, error: uploadError } = useUploadCharge();
   const status = useUploadStatus(documentId, documentId !== null && !timedOut);
@@ -76,6 +77,7 @@ export function useChargeUpload() {
   const clear = useCallback(() => {
     setPickError(null);
     setDocumentId(null);
+    setSource(null);
     setTimedOut(false);
     resetUpload();
   }, [resetUpload]);
@@ -111,7 +113,10 @@ export function useChargeUpload() {
         return;
       }
       uploadFile(prepared.file, {
-        onSuccess: (result) => setDocumentId(result.documentId),
+        onSuccess: (result) => {
+          setSource(source);
+          setDocumentId(result.documentId);
+        },
       });
     },
     [clear, uploadFile]
@@ -123,6 +128,7 @@ export function useChargeUpload() {
     isUploading,
     errorMessage: pickError ?? uploadError?.message ?? null,
     documentId,
+    source,
     status: status.data,
     statusErrorMessage: status.isError && !status.data ? status.error.message : null,
     retryStatus: () => status.refetch(),
