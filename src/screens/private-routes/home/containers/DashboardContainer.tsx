@@ -53,7 +53,10 @@ export function DashboardContainer() {
           label: `${formatDateOnlyBR(filter.startDate)} – ${formatDateOnlyBR(filter.endDate)}`,
         };
 
-  const { data, isLoading, isError, error, refetch } = useDashboardSummary({ startDate: range.startDate, endDate: range.endDate });
+  const { data, isLoading, isError, error, refetch, isPlaceholderData } = useDashboardSummary({
+    startDate: range.startDate,
+    endDate: range.endDate,
+  });
 
   return (
     <View className="gap-4">
@@ -83,20 +86,29 @@ export function DashboardContainer() {
           <ActivityIndicator />
         </View>
       ) : (
-        <TourTarget id="homeDashboard" className="gap-4">
-          <DashboardSummaryCards
-            totalIncome={data.totalIncome}
-            totalExpense={data.totalExpense}
-            balance={data.balance}
-            currency={data.currency}
-            approximate={data.approximate}
-          />
-          <DashboardCategoryBreakdown
-            byCategory={data.byCategory}
-            currency={data.currency}
-            approximate={data.approximate}
-          />
-        </TourTarget>
+        <View>
+          {/* Changing the period keeps the previous numbers on screen until the new ones arrive: faded, with a
+              spinner laid over them so the cards don't move. */}
+          <TourTarget id="homeDashboard" className="gap-4" style={isPlaceholderData ? { opacity: 0.4 } : undefined}>
+            <DashboardSummaryCards
+              totalIncome={data.totalIncome}
+              totalExpense={data.totalExpense}
+              balance={data.balance}
+              currency={data.currency}
+              approximate={data.approximate}
+            />
+            <DashboardCategoryBreakdown
+              byCategory={data.byCategory}
+              currency={data.currency}
+              approximate={data.approximate}
+            />
+          </TourTarget>
+          {isPlaceholderData && (
+            <View pointerEvents="none" className="absolute inset-x-0 top-8 items-center">
+              <ActivityIndicator />
+            </View>
+          )}
+        </View>
       )}
     </View>
   );

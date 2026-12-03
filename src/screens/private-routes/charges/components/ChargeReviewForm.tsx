@@ -155,7 +155,7 @@ export function ChargeReviewForm({
 
       {charge.issuer && (
         <Text variant="muted" className="text-sm">
-          Emissor: {charge.issuer}
+          {t('chargeReview.issuer', { issuer: charge.issuer })}
         </Text>
       )}
 
