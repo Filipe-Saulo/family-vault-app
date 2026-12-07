@@ -4,7 +4,7 @@ The mobile client of **Family Vault**, a family finance tracker where bills are 
 
 | | |
 |---|---|
-| **Video** | [8-minute walkthrough of the app and the panel](https://youtu.be/5lFzfAay-uk) — the app is shown from sign-up to voice entry, with no install needed |
+| **Video** | [8-minute walkthrough of the app and the panel](https://youtu.be/L8fWF9lsuII) — the app is shown from sign-up to voice entry, with no install needed |
 | **Live demo (web panel)** | [familyvault.filipesaulo.com.br](https://familyvault.filipesaulo.com.br) — read-only demo account `demo@familyvault.filipesaulo.com.br` / `Demo@Vault2026` (also on the login screen) |
 | **Case study** | [filipesaulo.com.br](https://filipesaulo.com.br) |
 
