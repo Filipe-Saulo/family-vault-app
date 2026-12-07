@@ -10,7 +10,7 @@ The mobile client of **Family Vault**, a family finance tracker where bills are 
 | **Live demo (web panel)** | [familyvault.filipesaulo.com.br](https://familyvault.filipesaulo.com.br) — read-only demo account `demo@familyvault.filipesaulo.com.br` / `Demo@Vault2026` (also on the login screen) |
 | **Case study** | [filipesaulo.com.br](https://filipesaulo.com.br) |
 
-> The demo runs on a free tier that scales to zero: the first request after a quiet period takes a few seconds, then it is fast.
+> The demo runs on a free tier that scales to zero: the first request after a quiet period can take a minute or more, then it is fast.
 
 <p>
 <a href="docs/screenshots/app-bill-review.jpg"><img src="docs/screenshots/app-bill-review.jpg" alt="Bills read from Gmail, each with amount, due date, suggested category and Approve and Review buttons" width="170"></a>
