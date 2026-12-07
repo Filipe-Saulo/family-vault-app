@@ -1,5 +1,7 @@
 # Family Vault (mobile app)
 
+![CI](https://github.com/Filipe-Saulo/family-vault-app/actions/workflows/ci.yml/badge.svg)
+
 The mobile client of **Family Vault**, a family finance tracker where bills are read by AI and a person always confirms before anything is saved. Built with **React Native (Expo SDK 57)** and **TypeScript**, it talks to the [`Family-Vault-Api`](https://github.com/Filipe-Saulo/Family-Vault-Api) (.NET 8) and sits beside the [`Family-Vault-Web`](https://github.com/Filipe-Saulo/Family-Vault-Web) admin panel (React).
 
 | | |
