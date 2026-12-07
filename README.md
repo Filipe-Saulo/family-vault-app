@@ -104,7 +104,7 @@ Each screen feature follows the same three-layer split: a thin `screens/` wrappe
 
 ### Prerequisites
 
-- Node.js, npm
+- Node.js 22 (same as CI), npm
 - [Expo CLI](https://docs.expo.dev/get-started/installation/) (`npx expo`)
 - A running instance of [`Family-Vault-Api`](https://github.com/Filipe-Saulo/Family-Vault-Api) (the app reads its address from `EXPO_PUBLIC_API_URL` — see `.env.example`)
 - Android Studio / Xcode (or a physical device) for a native build — this project uses `expo-dev-client`, so it is **not** compatible with plain Expo Go
