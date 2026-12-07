@@ -10,6 +10,16 @@ The mobile client of **Family Vault**, a family finance tracker where bills are 
 
 > The demo runs on a free tier that scales to zero: the first request after a quiet period takes a few seconds, then it is fast.
 
+<p>
+<a href="docs/screenshots/app-bill-review.jpg"><img src="docs/screenshots/app-bill-review.jpg" alt="Bills read from Gmail, each with amount, due date, suggested category and Approve and Review buttons" width="170"></a>
+<a href="docs/screenshots/app-ai-review.jpg"><img src="docs/screenshots/app-ai-review.jpg" alt="Review screen with the entries proposed by the AI and Discard, Edit and Save buttons" width="170"></a>
+<a href="docs/screenshots/app-voice.jpg"><img src="docs/screenshots/app-voice.jpg" alt="Voice entry panel listening and showing the transcribed sentence" width="170"></a>
+<a href="docs/screenshots/app-dashboard.jpg"><img src="docs/screenshots/app-dashboard.jpg" alt="Monthly dashboard with income, expenses, balance and a bar for each category" width="170"></a>
+<a href="docs/screenshots/app-recurring.jpg"><img src="docs/screenshots/app-recurring.jpg" alt="New recurring form with the repeat rule by fixed day or business day" width="170"></a>
+</p>
+
+Bills read from Gmail waiting for approval, AI proposals saved only after review, entry by voice, the monthly dashboard and recurring entries.
+
 ```mermaid
 flowchart LR
     App["Mobile app (Expo)"] -->|"/api/app/*"| API["API (.NET 8)"]
