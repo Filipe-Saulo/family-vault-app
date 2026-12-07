@@ -1,26 +1,43 @@
-# Family Vault
+# Family Vault (mobile app)
 
-A personal finance and transaction-tracking mobile app, built with **React Native (Expo SDK 57)** and **TypeScript**. Family Vault is the mobile client for [`Family-Vault-Api`](https://github.com/Filipe-Saulo/Family-Vault-Api), a .NET 8 backend, alongside the [`Family-Vault-Web`](https://github.com/Filipe-Saulo/Family-Vault-Web) admin panel (React) — together they form a full-stack portfolio project covering authentication, role-based access, CRUD flows, and data visualization.
+The mobile client of **Family Vault**, a family finance tracker where bills are read by AI and a person always confirms before anything is saved. Built with **React Native (Expo SDK 57)** and **TypeScript**, it talks to the [`Family-Vault-Api`](https://github.com/Filipe-Saulo/Family-Vault-Api) (.NET 8) and sits beside the [`Family-Vault-Web`](https://github.com/Filipe-Saulo/Family-Vault-Web) admin panel (React).
 
-**Live:** [familyvault.filipesaulo.com.br](https://familyvault.filipesaulo.com.br) (web panel) — public read-only demo account: `demo@familyvault.filipesaulo.com.br` / `Demo@Vault2026` (also shown on the login screen). Runs on a free tier that sleeps when idle, so the first request may take a few seconds.
+| | |
+|---|---|
+| **Video** | [8-minute walkthrough of the app and the panel](https://youtu.be/5lFzfAay-uk) — the app is shown from sign-up to voice entry, with no install needed |
+| **Live demo (web panel)** | [familyvault.filipesaulo.com.br](https://familyvault.filipesaulo.com.br) — read-only demo account `demo@familyvault.filipesaulo.com.br` / `Demo@Vault2026` (also on the login screen) |
+| **Case study** | [filipesaulo.com.br](https://filipesaulo.com.br) |
+
+> The demo runs on a free tier that scales to zero: the first request after a quiet period takes a few seconds, then it is fast.
 
 ```mermaid
 flowchart LR
-    App["App (Expo)"] -->|"/app/*"| API["API (.NET 8)"]
-    Web["Web (React)"] -->|"/web/*"| API
-    API --> DB[("SQL Server")]
+    App["Mobile app (Expo)"] -->|"/api/app/*"| API["API (.NET 8)"]
+    Web["Web panel (React)"] -->|"/api/web/*"| API
+    API --> DB[("Azure SQL")]
+    API --> Claude["Claude (bill reading, voice)"]
+    API --> Gmail["Gmail API (read-only)"]
 ```
 
 ## Highlights
 
+**AI with a human in the loop**
+
+- **Bills from Gmail**: connect the mailbox (OAuth, read-only) and the bills found there show up in a "To review" list with issuer, amount, due date and a suggested category. One tap on **Approve** creates the expense; nothing is saved without it
+- **Bills from a photo or PDF**: camera, gallery or file picker, with live progress while the document is read and a clear message when it is not a bill, is a duplicate or needs a password
+- **Voice entry**: say "I spent 50 on groceries today" or "my salary of 5,000 arrives every 5th"; speech is transcribed on the phone, the API proposes the entries and each one is confirmed on a review card
+- **MCP tokens**: create and revoke the personal tokens that let an AI client (Claude Code, MCP Inspector) read your own finances through the API's read-only MCP server
+
+**Engineering**
+
 - **Refresh token in `expo-secure-store`** (OS Keychain/Keystore); access token in MMKV
 - **Refresh queue**: concurrent 401s wait for a single in-flight refresh and are replayed
-- **Infinite scroll** on paginated lists
-- Explicit **error states** on screens, not just empty lists
-- **Accessibility** labels and roles on the reusable components
-- **77 Jest tests** (`jest-expo`, with MMKV and SecureStore mocked)
+- **Cache-consistent mutations**: every write invalidates each TanStack Query entry it affects, including aggregates like the dashboard
+- Explicit **loading and error states** on screens, **infinite scroll** on lists, and **accessibility** labels and roles on the reusable components
+- **Portuguese and English**, following the device language with a manual switch; per-user **currency**
+- **160 Jest tests** in 23 suites (`jest-expo`, with MMKV and SecureStore mocked), measured on 2026-12-07
 
-> 📱 Built as a portfolio project to demonstrate production-oriented mobile architecture: typed forms, token-refresh auth, query caching, and reusable native UI components built from scratch (no third-party UI kit beyond primitives).
+> Reusable native UI components are built from scratch (no third-party UI kit beyond primitives).
 
 ## Tech stack
 
@@ -36,10 +53,15 @@ flowchart LR
 | Persistence | `react-native-mmkv` (access token, user id) + `expo-secure-store` (refresh token, in the OS Keychain/Keystore) |
 | Styling | NativeWind (Tailwind for React Native) + `react-native-reusables` |
 | Icons | `lucide-react-native` |
+| Speech and i18n | `expo-speech-recognition` (on-device transcription) + `i18next` (PT/EN) |
+| Tests | Jest (`jest-expo`) + React Native Testing Library |
 
 ## Features
 
-- **Authentication** — login by e-mail or phone number, registration flow, JWT access + refresh tokens with automatic silent refresh and concurrent-request queueing on 401.
+- **Authentication**: login by e-mail or phone number, Google sign-in, sign-up and password recovery confirmed by a code (SMS or e-mail), JWT access + refresh tokens with automatic silent refresh and concurrent-request queueing on 401.
+- **Bills**: Gmail connection and scans, upload by camera, gallery or file, review with duplicate warning, password-protected PDFs (enter the password or the amount), ignored senders.
+- **Recurring entries**: monthly income and expenses (salary, rent) inside Transactions, also created by voice.
+- **First-use tour**: balloons over the real screens pointing at each feature, reopened from the Profile.
 - **Role/permission-aware UI** — claims decoded from the JWT (`Administrator` / `User`) gate what a screen allows (e.g. who can filter transactions by another user).
 - **Transactions** — paginated list, create/edit with category → transaction-type auto-fill (derived from the category's purpose), a Nubank-style masked currency input, a native date picker (Android/iOS), and delete with confirmation.
 - **Categories** — full CRUD, scoped by category "purpose" (income/expense).
@@ -54,7 +76,7 @@ flowchart LR
 src/
 ├── api/            # Axios instance + auth-refresh interceptor
 ├── components/ui/  # Reusable primitives (Button, Input, Select, DateField, PhoneField, Dialog, ...)
-├── lib/             # Framework-agnostic helpers (countries, month-range/date math, permissions, MMKV)
+├── lib/             # Framework-agnostic helpers (countries, month-range/date math, permissions, MMKV, Gmail, uploads, tour)
 ├── navigation/       # Public (auth) stack + private bottom-tabs, one nested stack per tab
 ├── schemas/          # Zod request schemas, one per service
 ├── screens/          # screens/ (route) → containers/ (state) → components/ (presentational), per feature
@@ -97,10 +119,15 @@ npm test                                # jest-expo (mocks MMKV and SecureStore)
 npx expo export --platform android      # bundle-only build check
 ```
 
-## Related project
+## Related projects
 
-- **Backend API**: [Family-Vault-Api](https://github.com/Filipe-Saulo/Family-Vault-Api) — .NET 8, issues the JWTs this app consumes and implements the transaction/category/dashboard domain logic.
+- **Backend API**: [Family-Vault-Api](https://github.com/Filipe-Saulo/Family-Vault-Api) — .NET 8; owns the data and rules, reads the bills with Claude and exposes the MCP server. Its README covers the architecture, the AI evals and the known trade-offs.
+- **Web panel**: [Family-Vault-Web](https://github.com/Filipe-Saulo/Family-Vault-Web) — React admin panel, with the public demo.
 
 ## License
 
-MIT
+[MIT](LICENSE)
+
+---
+
+Built by [Filipe Saulo](https://filipesaulo.com.br) as a portfolio project.
