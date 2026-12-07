@@ -41,8 +41,8 @@ flowchart LR
 **Engineering**
 
 - **Refresh token in `expo-secure-store`** (OS Keychain/Keystore); access token in MMKV
-- **Refresh queue**: concurrent 401s wait for a single in-flight refresh and are replayed
-- **Cache-consistent mutations**: every write invalidates each TanStack Query entry it affects, including aggregates like the dashboard
+- **Refresh queue**: the access token is refreshed silently, and concurrent 401s wait for a single in-flight refresh and are replayed
+- **Cache-consistent mutations**: every create, update or delete invalidates each TanStack Query entry it affects, including aggregates like the dashboard summary, so screens stay in sync without manual reloads
 - Explicit **loading and error states** on screens, **infinite scroll** on lists, and **accessibility** labels and roles on the reusable components
 - **Portuguese and English**, following the device language with a manual switch; per-user **currency**
 - **160 Jest tests** in 23 suites (`jest-expo`, with MMKV and SecureStore mocked), measured on 2026-12-07
@@ -68,17 +68,18 @@ flowchart LR
 
 ## Features
 
-- **Authentication**: login by e-mail or phone number, Google sign-in, sign-up and password recovery confirmed by a code (SMS or e-mail), JWT access + refresh tokens with automatic silent refresh and concurrent-request queueing on 401.
-- **Bills**: Gmail connection and scans, upload by camera, gallery or file, review with duplicate warning, password-protected PDFs (enter the password or the amount), ignored senders.
+Beyond the highlights above:
+
+- **Authentication**: login by e-mail or phone number, Google sign-in, sign-up and password recovery confirmed by a code (SMS or e-mail).
+- **Bills**: on top of the Gmail and photo/PDF import, a duplicate warning on review, password-protected PDFs (enter the password or the amount) and ignored senders.
 - **Recurring entries**: monthly income and expenses (salary, rent) inside Transactions, also created by voice.
+- **Transactions**: paginated list, create/edit with category → transaction-type auto-fill (derived from the category's purpose), a Nubank-style masked currency input, a native date picker (Android/iOS), and delete with confirmation.
+- **Categories**: full CRUD, scoped by category "purpose" (income/expense).
+- **Dashboard**: income/expense/balance summary and a per-category breakdown, with a period filter that defaults to the current month and supports either month-by-month navigation or an arbitrary custom date range.
+- **Role/permission-aware UI**: claims decoded from the JWT (`Administrator` / `User`) gate what a screen allows (e.g. who can filter transactions by another user).
+- **Phone input with country picker**: a hand-built component (flag + dial code + searchable country list, ~190 countries, no network dependency) shared between Login and Register, defaulting to Brazil.
 - **First-use tour**: balloons over the real screens pointing at each feature, reopened from the Profile.
-- **Role/permission-aware UI** — claims decoded from the JWT (`Administrator` / `User`) gate what a screen allows (e.g. who can filter transactions by another user).
-- **Transactions** — paginated list, create/edit with category → transaction-type auto-fill (derived from the category's purpose), a Nubank-style masked currency input, a native date picker (Android/iOS), and delete with confirmation.
-- **Categories** — full CRUD, scoped by category "purpose" (income/expense).
-- **Dashboard** — income/expense/balance summary and a per-category breakdown, with a period filter that defaults to the current month and supports either month-by-month navigation or an arbitrary custom date range.
-- **Phone input with country picker** — a hand-built component (flag + dial code + searchable country list, ~190 countries, no network dependency) shared between Login and Register, defaulting to Brazil.
-- **Profile** — view/edit personal info, light/dark theme toggle.
-- **Cache-consistent mutations** — every create/update/delete invalidates every TanStack Query cache entry it affects (including derived/aggregate ones like the dashboard summary), so screens stay in sync without manual reloads.
+- **Profile**: view/edit personal info, light/dark theme toggle.
 
 ## Project structure
 
